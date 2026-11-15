@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#6B4423">
+<title>工作台｜湘风文创2026年度业绩任务跟进表</title>
+<script>
+(function(){
+  try{
+    const session=JSON.parse(sessionStorage.getItem("xf_session"));
+    if(!session||session.expiresAt<=Date.now()) throw new Error("expired");
+    document.documentElement.classList.add("authenticated");
+  }catch(e){location.replace("./index.html");}
+})();
+function logout(){sessionStorage.removeItem("xf_session");location.replace("./index.html");}
+</script>
+<style>
+  :root{--brand:#8B5A2B;--brand-deep:#6B4423;--brand-light:#F5EDE3;--ink:#2B2B2B;--ink2:#666;--line:#E5DED4;--red:#C0392B;--green:#1E8449;--amber:#B9770E;--bg:#FBF9F6;--input:#FFF9EC;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:"微软雅黑",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
+  .wrap{max-width:1060px;margin:0 auto;padding:24px 20px 60px;}
+  header{border-bottom:3px solid var(--brand);padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;}
+  h1{font-size:22px;color:var(--brand-deep);}
+  .meta{font-size:12px;color:var(--ink2);}
+  .btns button{background:var(--brand);color:#fff;border:none;border-radius:6px;padding:7px 14px;font-size:13px;cursor:pointer;margin-left:8px;font-family:inherit;}
+  .btns button:hover{background:var(--brand-deep);}
+  .btns button.ghost{background:#fff;color:var(--brand-deep);border:1px solid var(--brand);}
+  h2{font-size:16px;color:var(--brand-deep);margin:26px 0 10px;padding-left:10px;border-left:4px solid var(--brand);}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0;}
+  .card{background:#fff;border:1px solid var(--line);border-top:3px solid var(--brand);border-radius:6px;padding:12px;text-align:center;}
+  .card .v{font-size:20px;font-weight:bold;color:var(--brand-deep);font-variant-numeric:tabular-nums;}
+  .card .v.neg{color:var(--red);} .card .v.pos{color:var(--green);}
+  .card .k{font-size:11.5px;color:var(--ink2);margin-top:3px;}
+  table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
+  th{background:var(--brand);color:#fff;padding:7px 8px;text-align:center;font-size:12.5px;}
+  td{border:1px solid var(--line);padding:6px 8px;text-align:center;font-variant-numeric:tabular-nums;}
+  td.l{text-align:left;}
+  tr.total td{background:var(--brand-light);font-weight:bold;}
+  .rate-neg{color:var(--red);font-weight:bold;} .rate-warn{color:var(--amber);font-weight:bold;} .rate-pos{color:var(--green);font-weight:bold;}
+  .formrow{display:flex;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;}
+  .formrow label{font-size:12px;color:var(--ink2);display:block;margin-bottom:3px;}
+  .formrow input,.formrow select{border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:13px;font-family:inherit;background:var(--input);}
+  .formrow .fw{flex:1 1 150px;}
+  .formrow button{background:var(--brand);color:#fff;border:none;border-radius:6px;padding:8px 20px;cursor:pointer;font-size:13px;font-family:inherit;align-self:flex-end;}
+  .hint{font-size:12px;color:var(--ink2);background:var(--brand-light);border-left:3px solid var(--brand);padding:8px 12px;border-radius:0 6px 6px 0;margin:8px 0;}
+  .del{color:var(--red);cursor:pointer;border:none;background:none;font-size:12px;font-family:inherit;}
+  .tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;}
+  .tabs button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--ink2);}
+  .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+  footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink2);font-size:12px;text-align:center;}
+  .progress-bar{height:8px;background:#EFE8DD;border-radius:4px;overflow:hidden;margin-top:4px;}
+  .progress-bar i{display:block;height:100%;background:var(--brand);}
+  html:not(.authenticated) body{visibility:hidden;}
+  button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid rgba(139,90,43,.35);outline-offset:2px;}
+  .userbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:20px;padding:12px 16px;background:#fff;border:1px solid var(--line);border-radius:8px;}
+  .userbar .identity{display:flex;align-items:center;gap:10px;color:var(--ink2);font-size:13px;}
+  .userbar .avatar{width:34px;height:34px;display:grid;place-items:center;border-radius:50%;background:var(--brand-light);color:var(--brand-deep);font-weight:bold;}
+  .userbar strong{color:var(--brand-deep);}
+  .userbar button{min-height:38px;padding:6px 14px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--brand-deep);cursor:pointer;font-family:inherit;}
+  .userbar button:hover{border-color:var(--brand);background:var(--brand-light);}
+  .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
+  .site-logo{display:block;width:168px;height:auto;margin:0 0 12px;}
+  @media(max-width:640px){.wrap{padding:16px 12px 40px;}header{align-items:flex-start;}h1{font-size:19px;}.btns{width:100%;display:flex;flex-wrap:wrap;gap:8px;}.btns button{margin-left:0;min-height:40px;}.userbar{align-items:flex-start;}.userbar .identity{align-items:flex-start;}.formrow input,.formrow select,.formrow button{min-height:42px;}.table-scroll table{min-width:760px;}}
+  @media print{.btns,.formrow,.del,.userbar{display:none;} body{background:#fff;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="userbar">
+  <div class="identity"><span class="avatar" id="userAvatar">湘</span><span>当前登录：<strong id="userName">—</strong> · <span id="userRole">—</span>账号</span></div>
+  <button type="button" onclick="logout()">退出登录</button>
+</div>
+<header>
+  <div>
+    <img class="site-logo" src="./assets/xiangfeng-logo.png" alt="CHNXF 湘风云绣">
+    <h1>湘风文创2026年度业绩任务跟进表</h1>
+    <div class="meta">考核期 2026.3.1-12.31 ｜ 到账口径 ｜ 基线截至2026年11月上旬 ｜ 数据保存于本页浏览器（localStorage），可导出CSV</div>
+  </div>
+  <div class="btns">
+    <button class="ghost" onclick="window.print()">打印</button>
+    <button onclick="exportEntries()">导出登记CSV</button>
+    <button onclick="exportAll()">导出全表CSV</button>
+  </div>
+</header>
+
+<!-- KPI -->
+<div class="cards" id="kpiCards"></div>
+
+<!-- 目标追踪 -->
+<h2>目标追踪（随登记自动更新）</h2>
+<table id="trackTable">
+  <thead><tr><th>人员</th><th>基线到账(3月-11月上旬)</th><th>新增登记</th><th>累计到账</th><th>基础目标</th><th>基础完成率</th><th>冲刺目标</th><th>冲刺完成率</th><th>基础缺口</th></tr></thead>
+  <tbody id="trackBody"></tbody>
+</table>
+<div class="progress-bar"><i id="teamBar" style="width:0%"></i></div>
+<div class="hint" id="teamBarText"></div>
+
+<!-- 业绩登记 -->
+<h2>业绩登记（每笔回款登记一行）</h2>
+<div class="hint">填报规则：当日到账当日登记；人员从下拉选择（其他成员在备注写姓名）；退款登记负数到账金额；保存于浏览器本机，导出CSV后可交财务汇总。目标口径：肖瑛/高琳/刘玉珍 90万(基础)/100万(冲刺)；龙霞 15万；其他成员及渠道 15万/45万。</div>
+<div class="formrow">
+  <div class="fw"><label>登记日期</label><input type="date" id="fDate"></div>
+  <div class="fw"><label>销售人员</label><select id="fPerson"><option>肖瑛</option><option>高琳</option><option>刘玉珍</option><option>龙霞</option><option>其他成员</option></select></div>
+  <div class="fw" style="flex:1.4 1 200px"><label>客户名称</label><input type="text" id="fCust" placeholder="例：湖南师范大学"></div>
+  <div class="fw" style="flex:1.6 1 240px"><label>订单/回款内容</label><input type="text" id="fContent" placeholder="例：平和楼回款第1笔"></div>
+  <div class="fw"><label>出库金额(元)</label><input type="number" id="fOut" step="0.01" min="0"></div>
+  <div class="fw"><label>本期到账金额(元)</label><input type="number" id="fIn" step="0.01"></div>
+  <div class="fw"><label>收款状态</label><select id="fStatus"><option>已到账</option><option>部分到账</option><option>未到账</option><option>退款</option></select></div>
+  <div class="fw" style="flex:1.4 1 200px"><label>备注</label><input type="text" id="fNote" placeholder="选填"></div>
+  <button onclick="addEntry()">＋ 登记一笔</button>
+</div>
+<table>
+  <thead><tr><th>日期</th><th>人员</th><th>客户</th><th>内容</th><th>出库金额</th><th>到账金额</th><th>状态</th><th>备注</th><th></th></tr></thead>
+  <tbody id="entryBody"><tr><td colspan="9" style="color:#999">暂无登记记录，填写上方表单并点击「＋ 登记一笔」</td></tr></tbody>
+</table>
+
+<!-- 未收款跟进 -->
+<h2>未收款冲刺跟进清单（按金额降序）</h2>
+<div class="hint">黄色「跟进状态」列可点选修改（自动保存）。回款到账后请同步在上方「业绩登记」登记。清单口径：财务部10月表未收款20.34万＋已识别往期未回款2.79万。</div>
+<table>
+  <thead><tr><th>序号</th><th>人员</th><th>客户</th><th>产品/内容</th><th>未收金额</th><th>出库日期</th><th>类型</th><th>跟进状态</th><th>跟进记录</th></tr></thead>
+  <tbody id="uncollectedBody"></tbody>
+</table>
+
+<footer>湘风文创2026年度业绩任务跟进表 V1.0 ｜ 编制：UM科创 ｜ 2026-11-15 ｜ 数据基线来自事业一部销售流水表+财务部10月汇总表（6份原始文件）</footer>
+</div>
+
+<script>
+// ===== 基线数据 =====
+const BASE = [
+  {name:"肖瑛",  monthly:[42726.09,36055.62,93018.16,62445.37,80378.80,50296.40,113153.60,91348.77,10208.72], base:900000, rush:1000000},
+  {name:"高琳",  monthly:[15029.41,28358.19,62639.70,22832.50,81658.23,36428.00,40132.60,46121.00,0], base:900000, rush:1000000},
+  {name:"刘玉珍",monthly:[65797.53,91892.00,52658.96,41360.45,65094.90,105615.00,78728.75,91822.03,0], base:900000, rush:1000000},
+  {name:"龙霞",  monthly:[13316.20,21072.85,10939.00,17180.52,15082.30,3048.70,13778.92,16557.17,0], base:150000, rush:150000},
+  {name:"其他成员",monthly:[6870.60,0,2569.58,3267.00,20934.00,31590.93,12078.57,0,0], base:150000, rush:450000},
+];
+BASE.forEach(p=>p.baseline=p.monthly.reduce((a,b)=>a+b,0));
+const TEAM_BASE=3000000, TEAM_RUSH=3600000, UNCOLLECT_TOTAL=392018.80, DAYS_LEFT=46;
+
+const UNCOLLECTED=[
+ ["肖瑛","师大教务处(灿灿老师)","平和楼(500件)",100000,"10-15","10月出库"],
+ ["肖瑛","湖南晶点广告","爱晚亭(100件)",19900,"09-30","往期出库"],
+ ["高琳","湖大严老师","超薄水晶·橘子洲(60件)",29940,"10-29/30","10月出库"],
+ ["肖瑛","湖南省新教材公司","新中式摆件·爱晚亭(8件)",7888,"10-04","往期出库"],
+ ["刘玉珍","海文非遗馆(分销)","相框系列(6笔)",14572.73,"10-11~26","10月出库"],
+ ["高琳","高老师","橘子洲+诗词",8940,"10-20","10月出库"],
+ ["高琳","湖大朱老师","超薄水晶·橘子洲等",6477,"10-22","10月出库"],
+ ["刘玉珍","中伟海外(雅加达)","葫芦双面绣摆件(20件)",5960,"10-26","10月出库"],
+ ["高琳","力合科技","超薄水晶·三景",4990,"10-24","10月出库"],
+ ["肖瑛","化工学院杨院长","卷轴·橘子洲",2490,"10-16","10月出库"],
+ ["刘玉珍","金茂梅溪湖酒店","Q型生肖+相框(12笔)",4519.08,"10-22","10月出库"],
+ ["高琳","连图信息陈总","超薄水晶·爱晚亭(8件)",3992,"10-28","10月出库"],
+ ["肖瑛","师大哲学学院肖老师","爱晚亭+张家界",3360,"10-17","10月出库"],
+ ["龙霞","师大文创","相框+Q型系列(7笔)",3566,"10-09~27","10月出库"],
+ ["肖瑛","教务处灿灿老师","湘绣围巾+绒花胸针套装",2058,"10-15","10月出库"],
+ ["肖瑛","龙望霞(平安保险分销)","Q型·柿柿如意(10件)",1422,"10-29","10月出库"],
+ ["刘玉珍","湘臻礼(分销)","相框+Q型(3笔)",1483.71,"10-02~09","10月出库"],
+ ["刘玉珍","陈宇(个人分销)","绣像",1408.05,"10-26","10月出库"],
+ ["刘玉珍","廖芳","Q型系列",1384,"10-27","10月出库"],
+ ["高琳","历史文化学院彭滋霖","双面绣·熊猫梅",1745,"10-22","10月出库"],
+ ["肖瑛","校办许芳老师","相框·恰同学少年",1074,"10-29","10月出库"],
+ ["高琳","师大社科处曾老师","双面绣·木刻毛泽东JX",1047,"10-12","10月出库"],
+ ["高琳","师大文化","挂饰红盒·好柿发生",1000,"10-21","10月出库"],
+ ["龙霞","创新创业学院何老师","礼盒·男士礼3",598,"10-22","10月出库"],
+ ["肖瑛","师大刘晓瑞老师","礼盒+飘带丝巾",699,"10-22","10月出库"],
+ ["刘玉珍","清枫意(分销)","Q型生肖(3笔)",638.91,"10-17","10月出库"],
+];
+const STATUSES=["待跟进","已催收","部分回款","已回款","坏账风险"];
+
+// ===== 存储 =====
+function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+let entries=load("xf_entries",[]);
+let ustatus=load("xf_ustatus",{}); // idx -> {status, note}
+
+const fmt=n=>n.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtw=n=>(n/10000).toFixed(2)+"万";
+function rateClass(r){return r>=0.7?"rate-pos":(r>=0.5?"rate-warn":"rate-neg")}
+
+function newAmount(name){return entries.filter(e=>e.person===name).reduce((a,e)=>a+(+e.in||0),0)}
+
+function render(){
+  // KPI
+  let total=BASE.reduce((a,p)=>a+p.baseline,0)+entries.reduce((a,e)=>a+(+e.in||0),0);
+  let newAll=entries.reduce((a,e)=>a+(+e.in||0),0);
+  document.getElementById("kpiCards").innerHTML=`
+    <div class="card"><div class="v">${fmtw(total)}</div><div class="k">团队累计到账</div></div>
+    <div class="card"><div class="v ${total/TEAM_BASE<0.7?'neg':'pos'}">${(total/TEAM_BASE*100).toFixed(1)}%</div><div class="k">基础目标完成率</div></div>
+    <div class="card"><div class="v ${(total/TEAM_RUSH*100)<0.7?'neg':'pos'}">${(total/TEAM_RUSH*100).toFixed(1)}%</div><div class="k">冲刺目标完成率</div></div>
+    <div class="card"><div class="v neg">${fmtw(Math.max(0,TEAM_BASE-total))}</div><div class="k">基础缺口</div></div>
+    <div class="card"><div class="v">${DAYS_LEFT}天</div><div class="k">考核剩余自然日</div></div>
+    <div class="card"><div class="v">${fmt(Math.max(0,TEAM_BASE-total)/DAYS_LEFT)}</div><div class="k">基础目标日均需到账(元)</div></div>
+    <div class="card"><div class="v">${newAll?fmtw(newAll):'0'}</div><div class="k">本期新增登记</div></div>`;
+  // 追踪表
+  let tb="";
+  BASE.forEach(p=>{
+    const added=newAmount(p.name), cum=p.baseline+added;
+    tb+=`<tr><td class="l"><b>${p.name}</b></td><td>${fmt(p.baseline)}</td><td>${fmt(added)}</td><td><b>${fmt(cum)}</b></td><td>${fmt(p.base)}</td><td class="${rateClass(cum/p.base)}">${(cum/p.base*100).toFixed(1)}%</td><td>${fmt(p.rush)}</td><td class="${rateClass(cum/p.rush)}">${(cum/p.rush*100).toFixed(1)}%</td><td>${fmt(Math.max(0,p.base-cum))}</td></tr>`;
+  });
+  tb+=`<tr class="total"><td class="l">团队合计</td><td>${fmt(BASE.reduce((a,p)=>a+p.baseline,0))}</td><td>${fmt(newAll)}</td><td>${fmt(total)}</td><td>${fmt(TEAM_BASE)}</td><td class="${rateClass(total/TEAM_BASE)}">${(total/TEAM_BASE*100).toFixed(1)}%</td><td>${fmt(TEAM_RUSH)}</td><td class="${rateClass(total/TEAM_RUSH)}">${(total/TEAM_RUSH*100).toFixed(1)}%</td><td>${fmt(Math.max(0,TEAM_BASE-total))}</td></tr>`;
+  document.getElementById("trackBody").innerHTML=tb;
+  document.getElementById("teamBar").style.width=Math.min(100,total/TEAM_BASE*100)+"%";
+  document.getElementById("teamBarText").textContent=`团队基础目标进度 ${fmtw(total)} / 300万（${(total/TEAM_BASE*100).toFixed(1)}%）· 剩余${DAYS_LEFT}天需日均到账 ${fmt(Math.max(0,TEAM_BASE-total)/DAYS_LEFT)} 元`;
+  // 登记表
+  const eb=document.getElementById("entryBody");
+  if(!entries.length){eb.innerHTML='<tr><td colspan="9" style="color:#999">暂无登记记录，填写上方表单并点击「＋ 登记一笔」</td></tr>';}
+  else{
+    eb.innerHTML=entries.map((e,i)=>`<tr><td>${e.date}</td><td>${e.person}</td><td class="l">${e.cust||""}</td><td class="l">${e.content||""}</td><td>${e.out?fmt(+e.out):""}</td><td><b>${e.in?fmt(+e.in):""}</b></td><td>${e.status||""}</td><td class="l">${e.note||""}</td><td><button class="del" onclick="delEntry(${i})">删除</button></td></tr>`).join("");
+  }
+  // 未收款
+  const ub=document.getElementById("uncollectedBody");
+  ub.innerHTML=UNCOLLECTED.map((u,i)=>{
+    const st=(ustatus[i]&&ustatus[i].status)||"待跟进";
+    const note=(ustatus[i]&&ustatus[i].note)||"";
+    return `<tr><td>${i+1}</td><td>${u[0]}</td><td class="l">${u[1]}</td><td class="l">${u[2]}</td><td><b>${fmt(u[3])}</b></td><td>${u[4]}</td><td>${u[5]}</td>
+      <td style="background:var(--input)"><select onchange="setU(${i},this.value,'${(note||'').replace(/'/g,"")}')">${STATUSES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join("")}</select></td>
+      <td style="background:var(--input)"><input style="border:none;background:transparent;width:100%;font-family:inherit;font-size:12.5px" value="${(note||'').replace(/"/g,'&quot;')}" onchange="setUNote(${i},this.value)" placeholder="跟进记录"></td></tr>`;
+  }).join("")+`<tr class="total"><td colspan="2">合计</td><td class="l" colspan="2">26笔（10月20.34万+往期2.79万）</td><td>${fmt(UNCOLLECTED.reduce((a,u)=>a+u[3],0))}</td><td colspan="4"></td></tr>`;
+}
+
+function addEntry(){
+  const e={date:document.getElementById("fDate").value||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),
+    person:document.getElementById("fPerson").value,
+    cust:document.getElementById("fCust").value,
+    content:document.getElementById("fContent").value,
+    out:document.getElementById("fOut").value||"",
+    in:document.getElementById("fIn").value||"",
+    status:document.getElementById("fStatus").value,
+    note:document.getElementById("fNote").value};
+  if(!e.cust&&!e.content&&!e.in){alert("请至少填写客户、内容或到账金额");return;}
+  entries.unshift(e);save("xf_entries",entries);render();
+  ["fCust","fContent","fOut","fIn","fNote"].forEach(id=>document.getElementById(id).value="");
+}
+function delEntry(i){if(confirm("删除这条登记？")){entries.splice(i,1);save("xf_entries",entries);render();}}
+function setU(i,v,note){ustatus[i]=ustatus[i]||{};ustatus[i].status=v;save("xf_ustatus",ustatus);}
+function setUNote(i,v){ustatus[i]=ustatus[i]||{};ustatus[i].note=v;save("xf_ustatus",ustatus);}
+
+function csv(rows){return "\uFEFF"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");}
+function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();}
+function exportEntries(){
+  const rows=[["登记日期","销售人员","客户","内容","出库金额","到账金额","状态","备注"],
+    ...entries.map(e=>[e.date,e.person,e.cust,e.content,e.out,e.in,e.status,e.note])];
+  download("湘风业绩登记.csv",csv(rows));
+}
+function exportAll(){
+  const rows=[["类别","项目","数值","备注"]];
+  BASE.forEach(p=>{const added=newAmount(p.name),cum=p.baseline+added;
+    rows.push(["目标追踪",p.name+"·累计到账",cum.toFixed(2),`基线${p.baseline.toFixed(2)}+新增${added.toFixed(2)}`]);});
+  let total=BASE.reduce((a,p)=>a+p.baseline,0)+entries.reduce((a,e)=>a+(+e.in||0),0);
+  rows.push(["目标追踪","团队累计到账",total.toFixed(2),"基础完成率"+(total/TEAM_BASE*100).toFixed(1)+"%"]);
+  UNCOLLECTED.forEach((u,i)=>rows.push(["未收款跟进",`${u[0]}·${u[1]}`,u[3],(ustatus[i]&&ustatus[i].status)||"待跟进"]));
+  entries.forEach(e=>rows.push(["业绩登记",`${e.date}·${e.person}·${e.cust}`,e.in,e.content]));
+  download("湘风业绩任务跟进表.csv",csv(rows));
+}
+
+document.querySelectorAll("table").forEach(table=>{
+  const wrapper=document.createElement("div");
+  wrapper.className="table-scroll";
+  table.before(wrapper);
+  wrapper.appendChild(table);
+});
+const currentSession=JSON.parse(sessionStorage.getItem("xf_session"));
+document.getElementById("userName").textContent=currentSession.name;
+document.getElementById("userRole").textContent=currentSession.role;
+document.getElementById("userAvatar").textContent=currentSession.role;
+document.getElementById("fDate").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+render();
+</script>
+</body>
+</html>

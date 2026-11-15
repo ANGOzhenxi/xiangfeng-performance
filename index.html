@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173c38">
+<meta name="description" content="湘风文创2026年度业绩任务跟进系统登录入口">
+<title>登录｜湘风文创业绩协同工作台</title>
+<style>
+:root{
+  --pine-950:oklch(0.24 0.045 174);
+  --pine-900:oklch(0.30 0.052 174);
+  --pine-700:oklch(0.43 0.065 174);
+  --paper:oklch(0.985 0.008 95);
+  --paper-muted:oklch(0.955 0.012 90);
+  --ink:oklch(0.25 0.025 160);
+  --ink-muted:oklch(0.48 0.025 160);
+  --cinnabar:oklch(0.55 0.16 35);
+  --line:oklch(0.88 0.015 90);
+  --error:oklch(0.48 0.18 28);
+  --shadow:0 24px 70px oklch(0.20 0.03 170 / 0.12);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{min-height:100%;background:var(--paper)}
+body{min-height:100dvh;font-family:"Noto Sans SC","Microsoft YaHei","PingFang SC",sans-serif;font-size:16px;line-height:1.65;color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit}
+button,select{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid oklch(0.55 0.16 35 / .45);outline-offset:3px}
+.login-shell{min-height:100dvh;display:grid;grid-template-columns:minmax(340px,44%) 1fr}
+.brand-panel{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;padding:48px clamp(32px,5vw,72px);color:var(--paper);background:var(--pine-950)}
+.brand-panel::before{content:"";position:absolute;z-index:-1;width:480px;height:480px;right:-210px;top:-190px;border:1px solid oklch(0.85 0.04 85 / .24);border-radius:50%;box-shadow:0 0 0 64px oklch(0.85 0.04 85 / .035),0 0 0 128px oklch(0.85 0.04 85 / .025)}
+.brand-panel::after{content:"";position:absolute;z-index:-1;inset:auto -8% 0 0;height:38%;background:linear-gradient(165deg,transparent 49%,oklch(0.40 0.06 170 / .45) 49.5%,oklch(0.40 0.06 170 / .45) 63%,transparent 63.5%),linear-gradient(195deg,transparent 48%,oklch(0.34 0.05 170 / .8) 48.5%);opacity:.85}
+.brand{display:flex;align-items:center;gap:14px;font-weight:600;letter-spacing:.12em}
+.brand-logo{display:block;width:174px;height:auto;padding:8px 12px;border-radius:6px;background:var(--paper)}
+.brand-copy{position:relative;margin:auto 0;padding:64px 0 88px;max-width:520px}
+.seal{display:inline-grid;place-items:center;width:40px;height:40px;margin-bottom:28px;border:1px solid oklch(0.72 0.13 35);color:oklch(0.80 0.10 45);font-family:"Noto Serif SC","Songti SC",serif;font-size:13px;line-height:1.2;letter-spacing:.08em;writing-mode:vertical-rl}
+.brand-copy h1{font-family:"Noto Serif SC","Songti SC","SimSun",serif;font-size:clamp(38px,4.4vw,64px);font-weight:600;line-height:1.28;letter-spacing:.06em}
+.brand-copy h1 span{display:block;color:oklch(0.86 0.07 85)}
+.brand-copy p{max-width:28em;margin-top:24px;color:oklch(0.87 0.025 95);font-size:16px;letter-spacing:.08em}
+.brand-foot{display:flex;justify-content:space-between;gap:24px;color:oklch(0.79 0.025 95);font-size:13px;letter-spacing:.08em}
+.login-panel{display:grid;place-items:center;padding:48px clamp(24px,7vw,104px);background:var(--paper)}
+.login-box{width:min(100%,440px)}
+.mobile-brand{display:none;margin-bottom:32px;color:var(--pine-900);font-weight:700;letter-spacing:.12em}
+.mobile-brand img{display:block;width:160px;height:auto}
+.login-heading{margin-bottom:32px}
+.login-heading .year{display:block;margin-bottom:10px;color:var(--cinnabar);font-size:13px;font-weight:700;letter-spacing:.18em}
+.login-heading h2{font-family:"Noto Serif SC","Songti SC","SimSun",serif;color:var(--pine-950);font-size:34px;line-height:1.35;letter-spacing:.04em}
+.login-heading p{margin-top:10px;color:var(--ink-muted);font-size:15px}
+.field{margin-top:22px}
+.field label{display:block;margin-bottom:8px;color:var(--ink);font-size:14px;font-weight:600}
+.control{position:relative}
+.control select,.control input{width:100%;min-height:52px;border:1px solid var(--line);border-radius:8px;background:oklch(0.995 0.004 95);color:var(--ink);padding:13px 16px;transition:border-color .18s ease,box-shadow .18s ease}
+.control select:hover,.control input:hover{border-color:oklch(0.65 0.04 160)}
+.control select:focus,.control input:focus{border-color:var(--pine-700);box-shadow:0 0 0 3px oklch(0.43 0.065 174 / .10);outline:none}
+.control input{padding-right:74px}
+.password-toggle{position:absolute;right:6px;top:4px;min-width:58px;min-height:44px;border:0;background:transparent;color:var(--pine-700);font-size:14px}
+.password-toggle:hover{color:var(--pine-950)}
+.account-meta{min-height:22px;margin-top:7px;color:var(--ink-muted);font-size:13px}
+.form-options{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:20px;font-size:14px}
+.remember{display:flex;align-items:center;gap:8px;color:var(--ink-muted);cursor:pointer}
+.remember input{width:17px;height:17px;accent-color:var(--pine-700);cursor:pointer}
+.secure-note{display:flex;align-items:center;gap:6px;color:var(--ink-muted);font-size:13px}
+.secure-note svg{width:15px;height:15px;flex:none}
+.message{display:none;margin-top:20px;padding:11px 14px;border-radius:6px;background:oklch(0.95 0.035 30);color:var(--error);font-size:14px}
+.message.show{display:block}
+.submit{width:100%;min-height:52px;margin-top:26px;border:0;border-radius:8px;background:var(--pine-900);color:var(--paper);font-weight:700;letter-spacing:.12em;box-shadow:0 8px 22px oklch(0.30 0.052 174 / .18);transition:background .18s ease,transform .18s ease}
+.submit:hover{background:var(--pine-700);transform:translateY(-1px)}
+.submit:active{transform:translateY(0)}
+.submit:disabled{cursor:not-allowed;opacity:.65;transform:none}
+.login-help{margin-top:22px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-muted);font-size:13px;text-align:center}
+.static-note{margin-top:28px;color:oklch(0.52 0.025 160);font-size:12px;line-height:1.6;text-align:center}
+@media(max-width:800px){
+  .login-shell{display:block}
+  .brand-panel{display:none}
+  .login-panel{min-height:100dvh;padding:32px 24px;place-items:start center}
+  .login-box{padding-top:max(0px,env(safe-area-inset-top))}
+  .mobile-brand{display:block}
+  .login-heading h2{font-size:30px}
+}
+@media(max-width:380px){.secure-note{display:none}.login-panel{padding:24px 18px}.brand-copy h1{font-size:36px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main class="login-shell">
+  <section class="brand-panel" aria-label="湘风文创品牌介绍">
+    <div class="brand"><img class="brand-logo" src="./assets/xiangfeng-logo.png" alt="CHNXF 湘风云绣"></div>
+    <div class="brand-copy">
+      <span class="seal" aria-hidden="true">同心共进</span>
+      <h1>让每一笔进展<br><span>都清晰可见</span></h1>
+      <p>对齐出货、销售与回款，让团队协作有据可依，让年度目标稳步抵达。</p>
+    </div>
+    <div class="brand-foot"><span>2026 年度业绩协同</span><span>UM 科创 · 编制</span></div>
+  </section>
+  <section class="login-panel">
+    <div class="login-box">
+      <div class="mobile-brand"><img src="./assets/xiangfeng-logo.png" alt="CHNXF 湘风云绣"></div>
+      <div class="login-heading">
+        <span class="year">XIANGFENG · 2026</span>
+        <h2>欢迎回来</h2>
+        <p>请选择您的账号，进入业绩任务跟进表。</p>
+      </div>
+      <form id="loginForm" novalidate>
+        <div class="field">
+          <label for="account">登录账号</label>
+          <div class="control">
+            <select id="account" name="username" autocomplete="username" required>
+              <option value="">请选择人员账号</option>
+              <option value="xf_sales01">销售人员 1｜xf_sales01</option>
+              <option value="xf_sales02">销售人员 2｜xf_sales02</option>
+              <option value="xf_sales03">销售人员 3｜xf_sales03</option>
+              <option value="xf_finance01">财务人员 1｜xf_finance01</option>
+              <option value="xf_admin01">管理人员 1｜xf_admin01</option>
+              <option value="xf_admin02">管理人员 2｜xf_admin02</option>
+            </select>
+          </div>
+          <div class="account-meta" id="accountMeta">账号由管理员统一分配</div>
+        </div>
+        <div class="field">
+          <label for="password">登录密码</label>
+          <div class="control">
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="请输入初始登录密码" required>
+            <button class="password-toggle" id="togglePassword" type="button" aria-label="显示密码" aria-pressed="false">显示</button>
+          </div>
+        </div>
+        <div class="form-options">
+          <label class="remember"><input id="remember" type="checkbox">记住账号</label>
+          <span class="secure-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
+            本次登录有效 8 小时
+          </span>
+        </div>
+        <div class="message" id="message" role="alert" aria-live="polite"></div>
+        <button class="submit" id="submitButton" type="submit">进入工作台</button>
+      </form>
+      <p class="login-help">首次登录请使用管理员分配的初始密码</p>
+      <p class="static-note">当前为静态网站访问验证，不等同于服务端数据权限控制。</p>
+    </div>
+  </section>
+</main>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
