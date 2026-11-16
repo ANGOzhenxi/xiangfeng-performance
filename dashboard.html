@@ -7,14 +7,11 @@
 <title>工作台｜湘风文创2026年度业绩任务跟进表</title>
 <link rel="icon" type="image/png" href="./assets/xiangfeng-logo.png">
 <script>
-(function(){
-  try{
-    const session=JSON.parse(sessionStorage.getItem("xf_session"));
-    if(!session||session.expiresAt<=Date.now()) throw new Error("expired");
-    document.documentElement.classList.add("authenticated");
-  }catch(e){location.replace("./index.html");}
-})();
-function logout(){sessionStorage.removeItem("xf_session");location.replace("./index.html");}
+async function logout(){
+  if(window.xfAuth) await window.xfAuth.signOut();
+  sessionStorage.removeItem("xf_username");
+  location.replace("./index.html");
+}
 </script>
 <style>
   :root{--brand:#8B5A2B;--brand-deep:#6B4423;--brand-light:#F5EDE3;--ink:#2B2B2B;--ink2:#666;--line:#E5DED4;--red:#C0392B;--green:#1E8449;--amber:#B9770E;--bg:#FBF9F6;--input:#FFF9EC;}
@@ -63,6 +60,8 @@ function logout(){sessionStorage.removeItem("xf_session");location.replace("./in
   .table-scroll{max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;}
   .site-logo{display:block;width:168px;height:auto;margin:0 0 12px;}
   .userbar .actions{display:flex;flex-wrap:wrap;gap:8px;}
+  .sync-status{display:block;margin-top:3px;color:var(--green);font-size:11px;}
+  .sync-status.error{color:var(--red);}
   .password-dialog{width:min(92vw,460px);max-height:90dvh;margin:auto;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 24px 70px rgba(43,43,43,.22);}
   .password-dialog::backdrop{background:rgba(43,43,43,.48);}
   .dialog-body{padding:24px;}
@@ -90,7 +89,7 @@ function logout(){sessionStorage.removeItem("xf_session");location.replace("./in
 <body>
 <div class="wrap">
 <div class="userbar">
-  <div class="identity"><span class="avatar" id="userAvatar">湘</span><span>当前登录：<strong id="userName">—</strong> · <span id="userRole">—</span>账号</span></div>
+  <div class="identity"><span class="avatar" id="userAvatar">湘</span><span>当前登录：<strong id="userName">—</strong> · <span id="userRole">—</span>账号<span class="sync-status" id="syncStatus">正在连接团队数据库…</span></span></div>
   <div class="actions">
     <button type="button" id="openPasswordDialog" disabled>修改密码</button>
     <button type="button" onclick="logout()">退出登录</button>
@@ -100,7 +99,7 @@ function logout(){sessionStorage.removeItem("xf_session");location.replace("./in
   <div>
     <img class="site-logo" src="./assets/xiangfeng-logo.png" alt="CHNXF 湘风云绣">
     <h1>湘风文创2026年度业绩任务跟进表</h1>
-    <div class="meta">考核期 2026.3.1-12.31 ｜ 到账口径 ｜ 基线截至2026年11月上旬 ｜ 数据保存于本页浏览器（localStorage），可导出CSV</div>
+    <div class="meta">考核期 2026.3.1-12.31 ｜ 到账口径 ｜ 基线截至2026年11月上旬 ｜ 团队数据云端同步，可导出CSV</div>
   </div>
   <div class="btns">
     <button class="ghost" onclick="window.print()">打印</button>
@@ -123,7 +122,7 @@ function logout(){sessionStorage.removeItem("xf_session");location.replace("./in
 
 <!-- 业绩登记 -->
 <h2>业绩登记（每笔回款登记一行）</h2>
-<div class="hint">填报规则：当日到账当日登记；人员从下拉选择（其他成员在备注写姓名）；退款登记负数到账金额；保存于浏览器本机，导出CSV后可交财务汇总。目标口径：肖瑛/高琳/刘玉珍 90万(基础)/100万(冲刺)；龙霞 15万；其他成员及渠道 15万/45万。</div>
+<div class="hint">填报规则：当日到账当日登记；人员从下拉选择（其他成员在备注写姓名）；退款登记负数到账金额；保存到团队云端数据库，各设备自动同步，可导出CSV备份。目标口径：肖瑛/高琳/刘玉珍 90万(基础)/100万(冲刺)；龙霞 15万；其他成员及渠道 15万/45万。</div>
 <div class="formrow">
   <div class="fw"><label>登记日期</label><input type="date" id="fDate"></div>
   <div class="fw"><label>销售人员</label><select id="fPerson"><option>肖瑛</option><option>高琳</option><option>刘玉珍</option><option>龙霞</option><option>其他成员</option></select></div>
@@ -158,7 +157,7 @@ function logout(){sessionStorage.removeItem("xf_session");location.replace("./in
       <button class="dialog-close" id="closePasswordDialog" type="button" aria-label="关闭修改密码窗口">×</button>
     </div>
     <p class="dialog-intro">验证当前密码后，为当前账号设置新密码。</p>
-    <div class="dialog-local-note">仅在当前浏览器生效，不会同步到其他设备。清除浏览器数据后，将恢复使用初始密码。</div>
+    <div class="dialog-local-note">密码保存在团队云端服务器。修改成功后，所有设备上的当前账号都会退出，并需要使用新密码重新登录。</div>
     <form id="passwordForm" novalidate>
       <div class="dialog-field">
         <label for="currentPassword">当前密码</label>
@@ -223,11 +222,9 @@ const UNCOLLECTED=[
 ];
 const STATUSES=["待跟进","已催收","部分回款","已回款","坏账风险"];
 
-// ===== 存储 =====
-function load(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}}
-function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
-let entries=load("xf_entries",[]);
-let ustatus=load("xf_ustatus",{}); // idx -> {status, note}
+// ===== 云端数据状态 =====
+let entries=[];
+let ustatus={}; // idx -> {status, note}
 
 const fmt=n=>n.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtw=n=>(n/10000).toFixed(2)+"万";
@@ -257,11 +254,12 @@ function render(){
   document.getElementById("trackBody").innerHTML=tb;
   document.getElementById("teamBar").style.width=Math.min(100,total/TEAM_BASE*100)+"%";
   document.getElementById("teamBarText").textContent=`团队基础目标进度 ${fmtw(total)} / 300万（${(total/TEAM_BASE*100).toFixed(1)}%）· 剩余${DAYS_LEFT}天需日均到账 ${fmt(Math.max(0,TEAM_BASE-total)/DAYS_LEFT)} 元`;
-  // 登记表
+  // 登记表（所有团队录入内容均按纯文本显示，避免注入网页代码）
+  const h=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   const eb=document.getElementById("entryBody");
   if(!entries.length){eb.innerHTML='<tr><td colspan="9" style="color:#999">暂无登记记录，填写上方表单并点击「＋ 登记一笔」</td></tr>';}
   else{
-    eb.innerHTML=entries.map((e,i)=>`<tr><td>${e.date}</td><td>${e.person}</td><td class="l">${e.cust||""}</td><td class="l">${e.content||""}</td><td>${e.out?fmt(+e.out):""}</td><td><b>${e.in?fmt(+e.in):""}</b></td><td>${e.status||""}</td><td class="l">${e.note||""}</td><td><button class="del" onclick="delEntry(${i})">删除</button></td></tr>`).join("");
+    eb.innerHTML=entries.map((e,i)=>`<tr><td>${h(e.date)}</td><td>${h(e.person)}</td><td class="l">${h(e.cust)}</td><td class="l">${h(e.content)}</td><td>${e.out?fmt(+e.out):""}</td><td><b>${e.in?fmt(+e.in):""}</b></td><td>${h(e.status)}</td><td class="l">${h(e.note)}</td><td><button class="del" onclick="delEntry(${i})">删除</button></td></tr>`).join("");
   }
   // 未收款
   const ub=document.getElementById("uncollectedBody");
@@ -269,12 +267,12 @@ function render(){
     const st=(ustatus[i]&&ustatus[i].status)||"待跟进";
     const note=(ustatus[i]&&ustatus[i].note)||"";
     return `<tr><td>${i+1}</td><td>${u[0]}</td><td class="l">${u[1]}</td><td class="l">${u[2]}</td><td><b>${fmt(u[3])}</b></td><td>${u[4]}</td><td>${u[5]}</td>
-      <td style="background:var(--input)"><select onchange="setU(${i},this.value,'${(note||'').replace(/'/g,"")}')">${STATUSES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join("")}</select></td>
-      <td style="background:var(--input)"><input style="border:none;background:transparent;width:100%;font-family:inherit;font-size:12.5px" value="${(note||'').replace(/"/g,'&quot;')}" onchange="setUNote(${i},this.value)" placeholder="跟进记录"></td></tr>`;
+      <td style="background:var(--input)"><select onchange="setU(${i},this.value)">${STATUSES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join("")}</select></td>
+      <td style="background:var(--input)"><input style="border:none;background:transparent;width:100%;font-family:inherit;font-size:12.5px" value="${h(note)}" onchange="setUNote(${i},this.value)" placeholder="跟进记录"></td></tr>`;
   }).join("")+`<tr class="total"><td colspan="2">合计</td><td class="l" colspan="2">26笔（10月20.34万+往期2.79万）</td><td>${fmt(UNCOLLECTED.reduce((a,u)=>a+u[3],0))}</td><td colspan="4"></td></tr>`;
 }
 
-function addEntry(){
+async function addEntry(){
   const e={date:document.getElementById("fDate").value||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),
     person:document.getElementById("fPerson").value,
     cust:document.getElementById("fCust").value,
@@ -284,12 +282,13 @@ function addEntry(){
     status:document.getElementById("fStatus").value,
     note:document.getElementById("fNote").value};
   if(!e.cust&&!e.content&&!e.in){alert("请至少填写客户、内容或到账金额");return;}
-  entries.unshift(e);save("xf_entries",entries);render();
-  ["fCust","fContent","fOut","fIn","fNote"].forEach(id=>document.getElementById(id).value="");
+  if(!window.xfSync){alert("团队数据库尚未连接，请稍后重试");return;}
+  const saved=await window.xfSync.addEntry(e);
+  if(saved) ["fCust","fContent","fOut","fIn","fNote"].forEach(id=>document.getElementById(id).value="");
 }
-function delEntry(i){if(confirm("删除这条登记？")){entries.splice(i,1);save("xf_entries",entries);render();}}
-function setU(i,v,note){ustatus[i]=ustatus[i]||{};ustatus[i].status=v;save("xf_ustatus",ustatus);}
-function setUNote(i,v){ustatus[i]=ustatus[i]||{};ustatus[i].note=v;save("xf_ustatus",ustatus);}
+async function delEntry(i){if(confirm("删除这条登记？删除后所有设备都会同步移除。")) await window.xfSync?.deleteEntry(i);}
+async function setU(i,v,note){await window.xfSync?.setFollowup(i,v,"status");}
+async function setUNote(i,v){await window.xfSync?.setFollowup(i,v,"note");}
 
 function csv(rows){return "\uFEFF"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");}
 function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();}
@@ -315,13 +314,15 @@ document.querySelectorAll("table").forEach(table=>{
   table.before(wrapper);
   wrapper.appendChild(table);
 });
-const currentSession=JSON.parse(sessionStorage.getItem("xf_session"));
-document.getElementById("userName").textContent=currentSession.name;
-document.getElementById("userRole").textContent=currentSession.role;
-document.getElementById("userAvatar").textContent=currentSession.role;
+window.xfGetEntries=()=>entries;
+window.xfGetUstatus=()=>ustatus;
+window.xfSetEntries=value=>{entries=value;render();};
+window.xfSetUstatus=value=>{ustatus=value;render();};
 document.getElementById("fDate").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 render();
 </script>
+<script src="./src/vendor/supabase.js"></script>
+<script type="module" src="./src/dashboard.js"></script>
 <script type="module" src="./src/password.js"></script>
 </body>
 </html>

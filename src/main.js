@@ -1,4 +1,4 @@
-import { ACCOUNTS, SESSION_KEY, credentialHash, getPasswordHash, validSession } from "./auth.js";
+import { ACCOUNTS, configured, supabase, validSession } from "./auth.js";
 
 const REMEMBER_KEY = "xf_remembered_account";
 const form = document.querySelector("#loginForm");
@@ -13,7 +13,21 @@ let failures = 0;
 let lockedUntil = 0;
 let lockTimer;
 
-if (validSession()) location.replace("./dashboard.html");
+function showMessage(text, success = false) {
+  message.textContent = text;
+  message.className = `message${text ? " show" : ""}${success ? " success" : ""}`;
+}
+
+if (!configured) {
+  showMessage("后端连接信息尚未配置，请完成 Supabase 项目接入后再登录。");
+  submitButton.disabled = true;
+} else {
+  const session = await validSession();
+  if (session) location.replace("./dashboard.html");
+  if (new URLSearchParams(location.search).get("passwordChanged") === "1") {
+    showMessage("密码已在所有设备上更新，请使用新密码重新登录。", true);
+  }
+}
 
 const remembered = localStorage.getItem(REMEMBER_KEY);
 if (remembered && ACCOUNTS[remembered]) {
@@ -25,11 +39,6 @@ if (remembered && ACCOUNTS[remembered]) {
 function updateAccountMeta() {
   const selected = ACCOUNTS[account.value];
   accountMeta.textContent = selected ? `${selected.role}账号 · 登录后显示为“${selected.name}”` : "账号由管理员统一分配";
-}
-
-function showMessage(text) {
-  message.textContent = text;
-  message.classList.toggle("show", Boolean(text));
 }
 
 function startLockCountdown() {
@@ -68,7 +77,7 @@ togglePassword.addEventListener("click", () => {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  if (Date.now() < lockedUntil) return;
+  if (!configured || Date.now() < lockedUntil) return;
   const username = account.value;
   if (!username) {
     showMessage("请选择登录账号。");
@@ -80,44 +89,31 @@ form.addEventListener("submit", async event => {
     password.focus();
     return;
   }
-  if (!crypto.subtle) {
-    showMessage("当前浏览器不支持安全验证，请使用最新版浏览器并通过 HTTPS 访问。");
+
+  submitButton.disabled = true;
+  submitButton.textContent = "正在安全验证…";
+  showMessage("");
+  const { error } = await supabase.auth.signInWithPassword({
+    email: ACCOUNTS[username].email,
+    password: password.value
+  });
+  if (error) {
+    failures += 1;
+    password.select();
+    if (failures >= 5) {
+      lockedUntil = Date.now() + 30000;
+      startLockCountdown();
+    } else {
+      showMessage(`账号或密码不正确，还可尝试 ${5 - failures} 次。`);
+      submitButton.disabled = false;
+      submitButton.textContent = "进入工作台";
+    }
     return;
   }
 
-  submitButton.disabled = true;
-  submitButton.textContent = "正在验证…";
-  showMessage("");
-  try {
-    const hash = await credentialHash(username, password.value);
-    if (hash !== getPasswordHash(username)) {
-      failures += 1;
-      password.select();
-      if (failures >= 5) {
-        lockedUntil = Date.now() + 30000;
-        startLockCountdown();
-      } else {
-        showMessage(`账号或密码不正确，还可尝试 ${5 - failures} 次。`);
-        submitButton.disabled = false;
-        submitButton.textContent = "进入工作台";
-      }
-      return;
-    }
-
-    const selected = ACCOUNTS[username];
-    sessionStorage.setItem(SESSION_KEY, JSON.stringify({
-      username,
-      name: selected.name,
-      role: selected.role,
-      expiresAt: Date.now() + 8 * 60 * 60 * 1000
-    }));
-    if (remember.checked) localStorage.setItem(REMEMBER_KEY, username);
-    else localStorage.removeItem(REMEMBER_KEY);
-    submitButton.textContent = "验证成功，正在进入…";
-    location.href = "./dashboard.html";
-  } catch {
-    showMessage("验证暂时不可用，请刷新页面后重试。");
-    submitButton.disabled = false;
-    submitButton.textContent = "进入工作台";
-  }
+  if (remember.checked) localStorage.setItem(REMEMBER_KEY, username);
+  else localStorage.removeItem(REMEMBER_KEY);
+  sessionStorage.setItem("xf_username", username);
+  submitButton.textContent = "验证成功，正在同步数据…";
+  location.href = "./dashboard.html";
 });

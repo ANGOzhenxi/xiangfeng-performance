@@ -64,6 +64,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
 .secure-note svg{width:15px;height:15px;flex:none}
 .message{display:none;margin-top:20px;padding:11px 14px;border-radius:6px;background:oklch(0.95 0.035 30);color:var(--error);font-size:14px}
 .message.show{display:block}
+.message.success{background:oklch(0.94 0.04 155);color:oklch(0.42 0.10 155)}
 .submit{width:100%;min-height:52px;margin-top:26px;border:0;border-radius:8px;background:var(--pine-900);color:var(--paper);font-weight:700;letter-spacing:.12em;box-shadow:0 8px 22px oklch(0.30 0.052 174 / .18);transition:background .18s ease,transform .18s ease}
 .submit:hover{background:var(--pine-700);transform:translateY(-1px)}
 .submit:active{transform:translateY(0)}
@@ -128,17 +129,18 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
           <label class="remember"><input id="remember" type="checkbox">记住账号</label>
           <span class="secure-note">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>
-            本次登录有效 8 小时
+            安全登录 · 跨设备同步
           </span>
         </div>
         <div class="message" id="message" role="alert" aria-live="polite"></div>
         <button class="submit" id="submitButton" type="submit">进入工作台</button>
       </form>
       <p class="login-help">首次登录请使用管理员分配的初始密码</p>
-      <p class="static-note">当前为静态网站访问验证，不等同于服务端数据权限控制。</p>
+      <p class="static-note">账号认证与团队业绩数据由 Supabase 安全托管。</p>
     </div>
   </section>
 </main>
+<script src="./src/vendor/supabase.js"></script>
 <script type="module" src="./src/main.js"></script>
 </body>
 </html>

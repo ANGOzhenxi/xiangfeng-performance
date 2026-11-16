@@ -1,7 +1,4 @@
-import { credentialHash, getPasswordHash, savePasswordHash, validSession } from "./auth.js";
-
-const session = validSession();
-if (!session) location.replace("./index.html");
+import { ACCOUNTS, configured, supabase, validSession } from "./auth.js";
 
 const dialog = document.querySelector("#passwordDialog");
 const form = document.querySelector("#passwordForm");
@@ -10,15 +7,24 @@ const newPassword = document.querySelector("#newPassword");
 const confirmPassword = document.querySelector("#confirmPassword");
 const message = document.querySelector("#passwordMessage");
 const saveButton = document.querySelector("#savePassword");
+const openButton = document.querySelector("#openPasswordDialog");
+let account;
 
 function showMessage(text, success = false) {
   message.textContent = text;
   message.className = `dialog-message${text ? " show" : ""}${success ? " success" : ""}`;
 }
 
-const openButton = document.querySelector("#openPasswordDialog");
-openButton.disabled = true;
+if (configured) {
+  const session = await validSession();
+  if (session) {
+    const username = sessionStorage.getItem("xf_username") || session.user.user_metadata.username || Object.keys(ACCOUNTS).find(key => ACCOUNTS[key].email === session.user.email);
+    account = ACCOUNTS[username];
+  }
+}
+
 openButton.addEventListener("click", () => {
+  if (!account) return;
   form.reset();
   showMessage("");
   dialog.showModal();
@@ -26,7 +32,6 @@ openButton.addEventListener("click", () => {
 });
 
 document.querySelector("#closePasswordDialog").addEventListener("click", () => dialog.close());
-
 dialog.addEventListener("click", event => {
   if (event.target !== dialog) return;
   const rect = dialog.getBoundingClientRect();
@@ -36,6 +41,7 @@ dialog.addEventListener("click", event => {
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
+  if (!account) return;
   showMessage("");
   if (!currentPassword.value || !newPassword.value || !confirmPassword.value) {
     showMessage("请完整填写当前密码、新密码和确认密码。");
@@ -58,25 +64,27 @@ form.addEventListener("submit", async event => {
   }
 
   saveButton.disabled = true;
-  saveButton.textContent = "正在保存…";
-  try {
-    const currentHash = await credentialHash(session.username, currentPassword.value);
-    if (currentHash !== getPasswordHash(session.username)) {
-      showMessage("当前密码不正确，请重新输入。");
-      currentPassword.select();
-      return;
-    }
-    const newHash = await credentialHash(session.username, newPassword.value);
-    savePasswordHash(session.username, newHash);
-    form.reset();
-    showMessage("密码修改成功。下次在本浏览器登录时，请使用新密码。", true);
-  } catch {
-    showMessage("密码保存失败，请检查浏览器存储权限后重试。");
-  } finally {
+  saveButton.textContent = "正在验证并保存…";
+  const login = await supabase.auth.signInWithPassword({ email: account.email, password: currentPassword.value });
+  if (login.error) {
+    showMessage("当前密码不正确，请重新输入。");
+    currentPassword.select();
     saveButton.disabled = false;
     saveButton.textContent = "保存新密码";
+    return;
   }
+  const { error } = await supabase.auth.updateUser({ password: newPassword.value });
+  if (error) {
+    showMessage(`密码修改失败：${error.message}`);
+    saveButton.disabled = false;
+    saveButton.textContent = "保存新密码";
+    return;
+  }
+  form.reset();
+  showMessage("密码已在服务器更新，所有设备都需要使用新密码重新登录。", true);
+  await supabase.auth.signOut({ scope: "global" });
+  setTimeout(() => { location.href = "./index.html?passwordChanged=1"; }, 1000);
 });
 
-openButton.disabled = false;
-openButton.dataset.ready = "true";
+openButton.disabled = !account;
+openButton.dataset.ready = account ? "true" : "false";
