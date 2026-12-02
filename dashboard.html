@@ -17,7 +17,7 @@ async function logout(){
   :root{--brand:#8B5A2B;--brand-deep:#6B4423;--brand-light:#F5EDE3;--ink:#2B2B2B;--ink2:#666;--line:#E5DED4;--red:#C0392B;--green:#1E8449;--amber:#B9770E;--bg:#FBF9F6;--input:#FFF9EC;}
   *{box-sizing:border-box;margin:0;padding:0;}
   body{font-family:"微软雅黑",sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.6;}
-  .wrap{max-width:1060px;margin:0 auto;padding:24px 20px 60px;}
+  .wrap{max-width:1180px;margin:0 auto;padding:24px 20px 60px;}
   header{border-bottom:3px solid var(--brand);padding-bottom:14px;margin-bottom:18px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px;}
   h1{font-size:22px;color:var(--brand-deep);}
   .meta{font-size:12px;color:var(--ink2);}
@@ -31,21 +31,19 @@ async function logout(){
   .card .v.neg{color:var(--red);} .card .v.pos{color:var(--green);}
   .card .k{font-size:11.5px;color:var(--ink2);margin-top:3px;}
   table{width:100%;border-collapse:collapse;background:#fff;font-size:13px;}
-  th{background:var(--brand);color:#fff;padding:7px 8px;text-align:center;font-size:12.5px;}
+  th{background:var(--brand);color:#fff;padding:7px 8px;text-align:center;font-size:12.5px;white-space:nowrap;}
   td{border:1px solid var(--line);padding:6px 8px;text-align:center;font-variant-numeric:tabular-nums;}
-  td.l{text-align:left;}
-  tr.total td{background:var(--brand-light);font-weight:bold;}
+  td.l{text-align:left;} tr.total td{background:var(--brand-light);font-weight:bold;}
   .rate-neg{color:var(--red);font-weight:bold;} .rate-warn{color:var(--amber);font-weight:bold;} .rate-pos{color:var(--green);font-weight:bold;}
-  .formrow{display:flex;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:8px;padding:12px;margin:10px 0;}
-  .formrow label{font-size:12px;color:var(--ink2);display:block;margin-bottom:3px;}
-  .formrow input,.formrow select{border:1px solid var(--line);border-radius:5px;padding:6px 8px;font-size:13px;font-family:inherit;background:var(--input);}
-  .formrow .fw{flex:1 1 150px;}
-  .formrow button{background:var(--brand);color:#fff;border:none;border-radius:6px;padding:8px 20px;cursor:pointer;font-size:13px;font-family:inherit;align-self:flex-end;}
+  .formrow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:14px;margin:10px 0;}
+  .formrow label{font-size:12px;color:var(--ink2);display:block;margin-bottom:4px;}
+  .formrow input,.formrow select{width:100%;border:1px solid var(--line);border-radius:5px;padding:7px 8px;font-size:13px;font-family:inherit;background:var(--input);}
+  .formrow input[readonly]{background:#F1ECE5;color:var(--brand-deep);font-weight:bold;}
+  .formrow .wide{grid-column:span 2;}
+  .form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;}
+  .formrow button{background:var(--brand);color:#fff;border:none;border-radius:6px;padding:9px 22px;cursor:pointer;font-size:13px;font-family:inherit;}
   .hint{font-size:12px;color:var(--ink2);background:var(--brand-light);border-left:3px solid var(--brand);padding:8px 12px;border-radius:0 6px 6px 0;margin:8px 0;}
   .del{color:var(--red);cursor:pointer;border:none;background:none;font-size:12px;font-family:inherit;}
-  .tabs{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;}
-  .tabs button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 14px;font-size:12.5px;cursor:pointer;font-family:inherit;color:var(--ink2);}
-  .tabs button.on{background:var(--brand);color:#fff;border-color:var(--brand);}
   footer{margin-top:40px;padding-top:14px;border-top:1px solid var(--line);color:var(--ink2);font-size:12px;text-align:center;}
   .progress-bar{height:8px;background:#EFE8DD;border-radius:4px;overflow:hidden;margin-top:4px;}
   .progress-bar i{display:block;height:100%;background:var(--brand);}
@@ -62,6 +60,7 @@ async function logout(){
   .userbar .actions{display:flex;flex-wrap:wrap;gap:8px;}
   .sync-status{display:block;margin-top:3px;color:var(--green);font-size:11px;}
   .sync-status.error{color:var(--red);}
+  .import-feedback{font-size:12px;color:var(--ink2);margin:6px 0 0;text-align:right;}
   .password-dialog{width:min(92vw,460px);max-height:90dvh;margin:auto;padding:0;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 24px 70px rgba(43,43,43,.22);}
   .password-dialog::backdrop{background:rgba(43,43,43,.48);}
   .dialog-body{padding:24px;}
@@ -75,250 +74,197 @@ async function logout(){
   .dialog-field input{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--line);border-radius:6px;background:var(--input);font-family:inherit;}
   .password-rules{margin-top:8px;color:var(--ink2);font-size:12px;}
   .dialog-message{display:none;margin-top:16px;padding:10px 12px;border-radius:6px;background:#FCE8E6;color:var(--red);font-size:13px;}
-  .dialog-message.show{display:block;}
-  .dialog-message.success{background:#E9F5EE;color:var(--green);}
+  .dialog-message.show{display:block;} .dialog-message.success{background:#E9F5EE;color:var(--green);}
   .dialog-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:22px;}
   .dialog-actions button{min-height:44px;padding:8px 16px;border:1px solid var(--line);border-radius:6px;background:#fff;color:var(--brand-deep);cursor:pointer;font-family:inherit;}
   .dialog-actions .primary{border-color:var(--brand);background:var(--brand);color:#fff;}
-  .dialog-actions button:hover{filter:brightness(.96);}
-  .dialog-actions button:disabled{cursor:not-allowed;opacity:.6;}
-  @media(max-width:640px){.wrap{padding:16px 12px 40px;}header{align-items:flex-start;}h1{font-size:19px;}.btns{width:100%;display:flex;flex-wrap:wrap;gap:8px;}.btns button{margin-left:0;min-height:40px;}.userbar{align-items:flex-start;}.userbar .identity{align-items:flex-start;}.formrow input,.formrow select,.formrow button{min-height:42px;}.table-scroll table{min-width:760px;}}
-  @media print{.btns,.formrow,.del,.userbar{display:none;} body{background:#fff;}}
+  .dialog-actions button:hover{filter:brightness(.96);} .dialog-actions button:disabled{cursor:not-allowed;opacity:.6;}
+  @media(max-width:900px){.formrow{grid-template-columns:repeat(2,minmax(0,1fr));}.formrow .wide{grid-column:span 2;}}
+  @media(max-width:640px){.wrap{padding:16px 12px 40px;}header{align-items:flex-start;}h1{font-size:19px;}.btns{width:100%;display:flex;flex-wrap:wrap;gap:8px;}.btns button{margin-left:0;min-height:40px;}.userbar{align-items:flex-start;}.userbar .identity{align-items:flex-start;}.formrow{grid-template-columns:1fr;}.formrow .wide{grid-column:span 1;}.formrow input,.formrow select,.formrow button{min-height:42px;}.table-scroll table{min-width:760px;}#entryTable{min-width:2100px!important;}#followupTable{min-width:1120px!important;}}
+  @media print{.btns,.formrow,.del,.userbar,.import-feedback{display:none;}body{background:#fff;}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <div class="userbar">
   <div class="identity"><span class="avatar" id="userAvatar">湘</span><span>当前登录：<strong id="userName">—</strong> · <span id="userRole">—</span>账号<span class="sync-status" id="syncStatus">正在连接团队数据库…</span></span></div>
-  <div class="actions">
-    <button type="button" id="openPasswordDialog" disabled>修改密码</button>
-    <button type="button" onclick="logout()">退出登录</button>
-  </div>
+  <div class="actions"><button type="button" id="openPasswordDialog" disabled>修改密码</button><button type="button" onclick="logout()">退出登录</button></div>
 </div>
 <header>
   <div>
     <img class="site-logo" src="./assets/xiangfeng-logo.png" alt="CHNXF 湘风云绣">
     <h1>湘风文创2026年度业绩任务跟进表</h1>
-    <div class="meta">考核期 2026.3.1-12.31 ｜ 到账口径 ｜ 基线截至2026年11月上旬 ｜ 团队数据云端同步，可导出CSV</div>
+    <div class="meta">考核期 2026.3.1-12.31 ｜ 到账口径 ｜ 已按2026年3—11月全量销售汇总更新 ｜ 团队数据云端同步</div>
   </div>
   <div class="btns">
     <button class="ghost" onclick="window.print()">打印</button>
     <button onclick="exportEntries()">导出登记CSV</button>
     <button onclick="exportAll()">导出全表CSV</button>
+    <button id="importAllButton" onclick="document.getElementById('allCsvInput').click()" hidden>导入全表CSV</button>
+    <input type="file" id="allCsvInput" accept=".csv,text/csv" hidden onchange="handleAllCsv(this)">
   </div>
 </header>
-
-<!-- KPI -->
+<div class="import-feedback" id="importFeedback" role="status" aria-live="polite"></div>
 <div class="cards" id="kpiCards"></div>
 
-<!-- 目标追踪 -->
 <h2>目标追踪（随登记自动更新）</h2>
-<table id="trackTable">
-  <thead><tr><th>人员</th><th>基线到账(3月-11月上旬)</th><th>新增登记</th><th>累计到账</th><th>基础目标</th><th>基础完成率</th><th>冲刺目标</th><th>冲刺完成率</th><th>基础缺口</th></tr></thead>
-  <tbody id="trackBody"></tbody>
-</table>
-<div class="progress-bar"><i id="teamBar" style="width:0%"></i></div>
-<div class="hint" id="teamBarText"></div>
+<table id="trackTable"><thead><tr><th>人员</th><th>基线到账(3月-11月)</th><th>新增登记</th><th>累计到账</th><th>基础目标</th><th>基础完成率</th><th>冲刺目标</th><th>冲刺完成率</th><th>基础缺口</th></tr></thead><tbody id="trackBody"></tbody></table>
+<div class="progress-bar"><i id="teamBar" style="width:0%"></i></div><div class="hint" id="teamBarText"></div>
 
-<!-- 业绩登记 -->
-<h2>业绩登记（每笔回款登记一行）</h2>
-<div class="hint">填报规则：当日到账当日登记；人员从下拉选择（其他成员在备注写姓名）；退款登记负数到账金额；保存到团队云端数据库，各设备自动同步，可导出CSV备份。目标口径：肖瑛/高琳/刘玉珍 90万(基础)/100万(冲刺)；龙霞 15万；其他成员及渠道 15万/45万。</div>
+<h2>业绩登记（每笔订单/回款登记一行）</h2>
+<div class="hint">请按顺序完整填报。选择“其他成员”后需填写姓名；出库金额由出库数量 × 出库单价自动计算。未到账金额＝出库金额 − 本期到账金额；未到账、部分到账记录会自动进入下方跟进清单。带 * 为必填项。</div>
 <div class="formrow">
-  <div class="fw"><label>登记日期</label><input type="date" id="fDate"></div>
-  <div class="fw"><label>销售人员</label><select id="fPerson"><option>肖瑛</option><option>高琳</option><option>刘玉珍</option><option>龙霞</option><option>其他成员</option></select></div>
-  <div class="fw" style="flex:1.4 1 200px"><label>客户名称</label><input type="text" id="fCust" placeholder="例：湖南师范大学"></div>
-  <div class="fw" style="flex:1.6 1 240px"><label>订单/回款内容</label><input type="text" id="fContent" placeholder="例：平和楼回款第1笔"></div>
-  <div class="fw"><label>出库金额(元)</label><input type="number" id="fOut" step="0.01" min="0"></div>
-  <div class="fw"><label>本期到账金额(元)</label><input type="number" id="fIn" step="0.01"></div>
-  <div class="fw"><label>收款状态</label><select id="fStatus"><option>已到账</option><option>部分到账</option><option>未到账</option><option>退款</option></select></div>
-  <div class="fw" style="flex:1.4 1 200px"><label>备注</label><input type="text" id="fNote" placeholder="选填"></div>
-  <button onclick="addEntry()">＋ 登记一笔</button>
+  <div><label for="fDate">1. 登记日期 *</label><input type="date" id="fDate" required></div>
+  <div><label for="fPerson">2. 销售人员 *</label><select id="fPerson" onchange="toggleOtherPerson()"><option>肖瑛</option><option>高睿琳</option><option>刘玉珍</option><option>龙霞</option><option>其他成员</option></select></div>
+  <div id="otherPersonField" hidden><label for="fOtherPerson">其他成员姓名 *</label><input type="text" id="fOtherPerson" placeholder="请填写姓名"></div>
+  <div><label for="fCust">3. 客户名称 *</label><input type="text" id="fCust" placeholder="例：湖南师范大学"></div>
+  <div class="wide"><label for="fContent">4. 订单/回款内容 *</label><input type="text" id="fContent" placeholder="例：平和楼回款第1笔"></div>
+  <div><label for="fCategory">5. 产品类别 *</label><input type="text" id="fCategory" placeholder="例：湘绣摆件"></div>
+  <div><label for="fCode">6. 产品编号 *</label><input type="text" id="fCode" placeholder="例：XF-001"></div>
+  <div><label for="fProduct">产品名称 *</label><input type="text" id="fProduct" placeholder="例：爱晚亭水晶摆件"></div>
+  <div><label for="fQuantity">7. 出库产品数量 *</label><input type="number" id="fQuantity" step="1" min="0" oninput="calculateOutAmount()"></div>
+  <div><label for="fUnitPrice">8. 出库单价（元）*</label><input type="number" id="fUnitPrice" step="0.01" min="0" oninput="calculateOutAmount()"></div>
+  <div><label for="fOut">9. 出库金额（元）*</label><input type="number" id="fOut" step="0.01" min="0" readonly title="根据出库数量和出库单价自动计算"></div>
+  <div><label for="fIn">10. 本期到账金额（元）*</label><input type="number" id="fIn" step="0.01" value="0"></div>
+  <div><label for="fStatus">11. 收款状态 *</label><select id="fStatus"><option>已到账</option><option>部分到账</option><option>未到账</option><option>退款</option></select></div>
+  <div><label for="fReceiptDate">12. 到账日期</label><input type="date" id="fReceiptDate"></div>
+  <div><label for="fReceiptAccount">13. 回款账户</label><select id="fReceiptAccount"><option value="">请选择</option><option>湘风公账</option><option>湘风嘉联</option><option>云绣公账</option><option>云绣哈付</option></select></div>
+  <div class="wide"><label for="fNote">14. 备注</label><input type="text" id="fNote" placeholder="选填"></div>
+  <div class="form-actions"><button onclick="addEntry()">＋ 登记一笔</button></div>
 </div>
-<table>
-  <thead><tr><th>日期</th><th>人员</th><th>客户</th><th>内容</th><th>出库金额</th><th>到账金额</th><th>状态</th><th>备注</th><th></th></tr></thead>
-  <tbody id="entryBody"><tr><td colspan="9" style="color:#999">暂无登记记录，填写上方表单并点击「＋ 登记一笔」</td></tr></tbody>
-</table>
+<table id="entryTable"><thead><tr><th>日期</th><th>人员</th><th>客户</th><th>内容</th><th>产品类别</th><th>产品编号</th><th>产品名称</th><th>数量</th><th>单价</th><th>出库金额</th><th>到账金额</th><th>状态</th><th>到账日期</th><th>回款账户</th><th>备注</th><th></th></tr></thead><tbody id="entryBody"><tr><td colspan="16" style="color:#999">暂无登记记录</td></tr></tbody></table>
 
-<!-- 未收款跟进 -->
-<h2>未收款冲刺跟进清单（按金额降序）</h2>
-<div class="hint">黄色「跟进状态」列可点选修改（自动保存）。回款到账后请同步在上方「业绩登记」登记。清单口径：财务部10月表未收款20.34万＋已识别往期未回款2.79万。</div>
-<table>
-  <thead><tr><th>序号</th><th>人员</th><th>客户</th><th>产品/内容</th><th>未收金额</th><th>出库日期</th><th>类型</th><th>跟进状态</th><th>跟进记录</th></tr></thead>
-  <tbody id="uncollectedBody"></tbody>
-</table>
+<h2>未收款冲刺跟进清单（按时间降序）</h2>
+<div class="hint">新登记的“未到账”或“部分到账”记录会自动进入清单。将跟进状态改为“已收款”后，系统会把原业绩记录更新为“已到账”，并将本期到账金额更新为出库金额；未填写到账日期时自动使用操作当天。</div>
+<table id="followupTable"><thead><tr><th>序号</th><th>人员</th><th>客户</th><th>产品/内容</th><th>未收金额</th><th>登记日期</th><th>类型</th><th>跟进状态</th><th>跟进记录</th></tr></thead><tbody id="uncollectedBody"></tbody></table>
 
-<footer>湘风文创2026年度业绩任务跟进表 V1.0 ｜ 编制：UM科创 ｜ 2026-11-15 ｜ 数据基线来自事业一部销售流水表+财务部10月汇总表（6份原始文件）</footer>
+<footer>湘风文创2026年度业绩任务跟进表 V2.0 ｜ 编制：UM科创 ｜ 2026-12-02 ｜ 基线来源：2026年销售汇总(5).xlsx</footer>
 </div>
 
 <dialog class="password-dialog" id="passwordDialog" aria-labelledby="passwordTitle">
   <div class="dialog-body">
-    <div class="dialog-head">
-      <h2 id="passwordTitle">修改登录密码</h2>
-      <button class="dialog-close" id="closePasswordDialog" type="button" aria-label="关闭修改密码窗口">×</button>
-    </div>
+    <div class="dialog-head"><h2 id="passwordTitle">修改登录密码</h2><button class="dialog-close" id="closePasswordDialog" type="button" aria-label="关闭修改密码窗口">×</button></div>
     <p class="dialog-intro">验证当前密码后，为当前账号设置新密码。</p>
     <div class="dialog-local-note">密码保存在团队云端服务器。修改成功后，所有设备上的当前账号都会退出，并需要使用新密码重新登录。</div>
     <form id="passwordForm" novalidate>
-      <div class="dialog-field">
-        <label for="currentPassword">当前密码</label>
-        <input id="currentPassword" type="password" autocomplete="current-password" required>
-      </div>
-      <div class="dialog-field">
-        <label for="newPassword">新密码</label>
-        <input id="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="64" required>
-      </div>
-      <div class="dialog-field">
-        <label for="confirmPassword">再次输入新密码</label>
-        <input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" maxlength="64" required>
-      </div>
+      <div class="dialog-field"><label for="currentPassword">当前密码</label><input id="currentPassword" type="password" autocomplete="current-password" required></div>
+      <div class="dialog-field"><label for="newPassword">新密码</label><input id="newPassword" type="password" autocomplete="new-password" minlength="10" maxlength="64" required></div>
+      <div class="dialog-field"><label for="confirmPassword">再次输入新密码</label><input id="confirmPassword" type="password" autocomplete="new-password" minlength="10" maxlength="64" required></div>
       <p class="password-rules">10～64 位，须同时包含大写字母、小写字母和数字。</p>
       <div class="dialog-message" id="passwordMessage" role="alert" aria-live="polite"></div>
-      <div class="dialog-actions">
-        <button id="savePassword" class="primary" type="submit">保存新密码</button>
-      </div>
+      <div class="dialog-actions"><button id="savePassword" class="primary" type="submit">保存新密码</button></div>
     </form>
   </div>
 </dialog>
 
+<script src="./src/report-data.js"></script>
+<script src="./src/vendor/papaparse.js"></script>
 <script>
-// ===== 基线数据 =====
-const BASE = [
-  {name:"肖瑛",  monthly:[42726.09,36055.62,93018.16,62445.37,80378.80,50296.40,113153.60,91348.77,10208.72], base:900000, rush:1000000},
-  {name:"高琳",  monthly:[15029.41,28358.19,62639.70,22832.50,81658.23,36428.00,40132.60,46121.00,0], base:900000, rush:1000000},
-  {name:"刘玉珍",monthly:[65797.53,91892.00,52658.96,41360.45,65094.90,105615.00,78728.75,91822.03,0], base:900000, rush:1000000},
-  {name:"龙霞",  monthly:[13316.20,21072.85,10939.00,17180.52,15082.30,3048.70,13778.92,16557.17,0], base:150000, rush:150000},
-  {name:"其他成员",monthly:[6870.60,0,2569.58,3267.00,20934.00,31590.93,12078.57,0,0], base:150000, rush:450000},
-];
-BASE.forEach(p=>p.baseline=p.monthly.reduce((a,b)=>a+b,0));
-const TEAM_BASE=3000000, TEAM_RUSH=3600000, UNCOLLECT_TOTAL=392018.80, DAYS_LEFT=46;
-
-const UNCOLLECTED=[
- ["肖瑛","师大教务处(灿灿老师)","平和楼(500件)",100000,"10-15","10月出库"],
- ["肖瑛","湖南晶点广告","爱晚亭(100件)",19900,"09-30","往期出库"],
- ["高琳","湖大严老师","超薄水晶·橘子洲(60件)",29940,"10-29/30","10月出库"],
- ["肖瑛","湖南省新教材公司","新中式摆件·爱晚亭(8件)",7888,"10-04","往期出库"],
- ["刘玉珍","海文非遗馆(分销)","相框系列(6笔)",14572.73,"10-11~26","10月出库"],
- ["高琳","高老师","橘子洲+诗词",8940,"10-20","10月出库"],
- ["高琳","湖大朱老师","超薄水晶·橘子洲等",6477,"10-22","10月出库"],
- ["刘玉珍","中伟海外(雅加达)","葫芦双面绣摆件(20件)",5960,"10-26","10月出库"],
- ["高琳","力合科技","超薄水晶·三景",4990,"10-24","10月出库"],
- ["肖瑛","化工学院杨院长","卷轴·橘子洲",2490,"10-16","10月出库"],
- ["刘玉珍","金茂梅溪湖酒店","Q型生肖+相框(12笔)",4519.08,"10-22","10月出库"],
- ["高琳","连图信息陈总","超薄水晶·爱晚亭(8件)",3992,"10-28","10月出库"],
- ["肖瑛","师大哲学学院肖老师","爱晚亭+张家界",3360,"10-17","10月出库"],
- ["龙霞","师大文创","相框+Q型系列(7笔)",3566,"10-09~27","10月出库"],
- ["肖瑛","教务处灿灿老师","湘绣围巾+绒花胸针套装",2058,"10-15","10月出库"],
- ["肖瑛","龙望霞(平安保险分销)","Q型·柿柿如意(10件)",1422,"10-29","10月出库"],
- ["刘玉珍","湘臻礼(分销)","相框+Q型(3笔)",1483.71,"10-02~09","10月出库"],
- ["刘玉珍","陈宇(个人分销)","绣像",1408.05,"10-26","10月出库"],
- ["刘玉珍","廖芳","Q型系列",1384,"10-27","10月出库"],
- ["高琳","历史文化学院彭滋霖","双面绣·熊猫梅",1745,"10-22","10月出库"],
- ["肖瑛","校办许芳老师","相框·恰同学少年",1074,"10-29","10月出库"],
- ["高琳","师大社科处曾老师","双面绣·木刻毛泽东JX",1047,"10-12","10月出库"],
- ["高琳","师大文化","挂饰红盒·好柿发生",1000,"10-21","10月出库"],
- ["龙霞","创新创业学院何老师","礼盒·男士礼3",598,"10-22","10月出库"],
- ["肖瑛","师大刘晓瑞老师","礼盒+飘带丝巾",699,"10-22","10月出库"],
- ["刘玉珍","清枫意(分销)","Q型生肖(3笔)",638.91,"10-17","10月出库"],
-];
-const STATUSES=["待跟进","已催收","部分回款","已回款","坏账风险"];
-
-// ===== 云端数据状态 =====
+const BASE=window.XF_REPORT.base;
+const TEAM_BASE=3000000,TEAM_RUSH=3600000;
+const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()),periodEnd=new Date(2026,11,31);
+const DAYS_LEFT=Math.max(0,Math.ceil((periodEnd-todayStart)/86400000));
+const STATUSES=["待跟进","已催收","部分回款","已收款","坏账风险"];
+const KNOWN_PEOPLE=["肖瑛","高睿琳","刘玉珍","龙霞"];
 let entries=[];
-let ustatus={}; // idx -> {status, note}
-
-const fmt=n=>n.toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
+const h=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+const fmt=n=>Number(n||0).toLocaleString("zh-CN",{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtw=n=>(n/10000).toFixed(2)+"万";
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
+const displayPerson=e=>e.person==="其他成员"?(e.salespersonName||"其他成员"):e.person;
+const outstanding=e=>["未到账","部分到账"].includes(e.status)?Math.max(0,Number(e.out||0)-Number(e.in||0)):0;
 function rateClass(r){return r>=0.7?"rate-pos":(r>=0.5?"rate-warn":"rate-neg")}
-
-function newAmount(name){return entries.filter(e=>e.person===name).reduce((a,e)=>a+(+e.in||0),0)}
+function newAmount(name){return entries.filter(e=>e.person===name).reduce((a,e)=>a+Number(e.in||0),0)}
+function sortEntries(list){return [...list].sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.createdAt||"").localeCompare(String(a.createdAt||"")))}
 
 function render(){
-  // KPI
-  let total=BASE.reduce((a,p)=>a+p.baseline,0)+entries.reduce((a,e)=>a+(+e.in||0),0);
-  let newAll=entries.reduce((a,e)=>a+(+e.in||0),0);
+  const total=BASE.reduce((a,p)=>a+p.baseline,0)+entries.reduce((a,e)=>a+Number(e.in||0),0);
+  const newAll=entries.reduce((a,e)=>a+Number(e.in||0),0);
   document.getElementById("kpiCards").innerHTML=`
     <div class="card"><div class="v">${fmtw(total)}</div><div class="k">团队累计到账</div></div>
     <div class="card"><div class="v ${total/TEAM_BASE<0.7?'neg':'pos'}">${(total/TEAM_BASE*100).toFixed(1)}%</div><div class="k">基础目标完成率</div></div>
-    <div class="card"><div class="v ${(total/TEAM_RUSH*100)<0.7?'neg':'pos'}">${(total/TEAM_RUSH*100).toFixed(1)}%</div><div class="k">冲刺目标完成率</div></div>
+    <div class="card"><div class="v ${total/TEAM_RUSH<0.7?'neg':'pos'}">${(total/TEAM_RUSH*100).toFixed(1)}%</div><div class="k">冲刺目标完成率</div></div>
     <div class="card"><div class="v neg">${fmtw(Math.max(0,TEAM_BASE-total))}</div><div class="k">基础缺口</div></div>
     <div class="card"><div class="v">${DAYS_LEFT}天</div><div class="k">考核剩余自然日</div></div>
-    <div class="card"><div class="v">${fmt(Math.max(0,TEAM_BASE-total)/DAYS_LEFT)}</div><div class="k">基础目标日均需到账(元)</div></div>
-    <div class="card"><div class="v">${newAll?fmtw(newAll):'0'}</div><div class="k">本期新增登记</div></div>`;
-  // 追踪表
+    <div class="card"><div class="v">${fmt(Math.max(0,TEAM_BASE-total)/Math.max(1,DAYS_LEFT))}</div><div class="k">基础目标日均需到账(元)</div></div>
+    <div class="card"><div class="v">${newAll?fmtw(newAll):'0'}</div><div class="k">登记记录到账合计</div></div>`;
   let tb="";
-  BASE.forEach(p=>{
-    const added=newAmount(p.name), cum=p.baseline+added;
-    tb+=`<tr><td class="l"><b>${p.name}</b></td><td>${fmt(p.baseline)}</td><td>${fmt(added)}</td><td><b>${fmt(cum)}</b></td><td>${fmt(p.base)}</td><td class="${rateClass(cum/p.base)}">${(cum/p.base*100).toFixed(1)}%</td><td>${fmt(p.rush)}</td><td class="${rateClass(cum/p.rush)}">${(cum/p.rush*100).toFixed(1)}%</td><td>${fmt(Math.max(0,p.base-cum))}</td></tr>`;
-  });
+  BASE.forEach(p=>{const added=newAmount(p.name),cum=p.baseline+added;tb+=`<tr><td class="l"><b>${p.name}</b></td><td>${fmt(p.baseline)}</td><td>${fmt(added)}</td><td><b>${fmt(cum)}</b></td><td>${fmt(p.base)}</td><td class="${rateClass(cum/p.base)}">${(cum/p.base*100).toFixed(1)}%</td><td>${fmt(p.rush)}</td><td class="${rateClass(cum/p.rush)}">${(cum/p.rush*100).toFixed(1)}%</td><td>${fmt(Math.max(0,p.base-cum))}</td></tr>`});
   tb+=`<tr class="total"><td class="l">团队合计</td><td>${fmt(BASE.reduce((a,p)=>a+p.baseline,0))}</td><td>${fmt(newAll)}</td><td>${fmt(total)}</td><td>${fmt(TEAM_BASE)}</td><td class="${rateClass(total/TEAM_BASE)}">${(total/TEAM_BASE*100).toFixed(1)}%</td><td>${fmt(TEAM_RUSH)}</td><td class="${rateClass(total/TEAM_RUSH)}">${(total/TEAM_RUSH*100).toFixed(1)}%</td><td>${fmt(Math.max(0,TEAM_BASE-total))}</td></tr>`;
   document.getElementById("trackBody").innerHTML=tb;
   document.getElementById("teamBar").style.width=Math.min(100,total/TEAM_BASE*100)+"%";
-  document.getElementById("teamBarText").textContent=`团队基础目标进度 ${fmtw(total)} / 300万（${(total/TEAM_BASE*100).toFixed(1)}%）· 剩余${DAYS_LEFT}天需日均到账 ${fmt(Math.max(0,TEAM_BASE-total)/DAYS_LEFT)} 元`;
-  // 登记表（所有团队录入内容均按纯文本显示，避免注入网页代码）
-  const h=value=>String(value??"").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+  document.getElementById("teamBarText").textContent=`团队基础目标进度 ${fmtw(total)} / 300万（${(total/TEAM_BASE*100).toFixed(1)}%）· 剩余${DAYS_LEFT}天需日均到账 ${fmt(Math.max(0,TEAM_BASE-total)/Math.max(1,DAYS_LEFT))} 元`;
+
   const eb=document.getElementById("entryBody");
-  if(!entries.length){eb.innerHTML='<tr><td colspan="9" style="color:#999">暂无登记记录，填写上方表单并点击「＋ 登记一笔」</td></tr>';}
-  else{
-    eb.innerHTML=entries.map((e,i)=>`<tr><td>${h(e.date)}</td><td>${h(e.person)}</td><td class="l">${h(e.cust)}</td><td class="l">${h(e.content)}</td><td>${e.out?fmt(+e.out):""}</td><td><b>${e.in?fmt(+e.in):""}</b></td><td>${h(e.status)}</td><td class="l">${h(e.note)}</td><td><button class="del" onclick="delEntry(${i})">删除</button></td></tr>`).join("");
-  }
-  // 未收款
+  if(!entries.length){eb.innerHTML='<tr><td colspan="16" style="color:#999">暂无登记记录，填写上方表单并点击「＋ 登记一笔」</td></tr>';}
+  else eb.innerHTML=entries.map((e,i)=>`<tr><td>${h(e.date)}</td><td>${h(displayPerson(e))}</td><td class="l">${h(e.cust)}</td><td class="l">${h(e.content)}</td><td>${h(e.category)}</td><td>${h(e.code)}</td><td class="l">${h(e.productName)}</td><td>${e.outQuantity===""?"":h(e.outQuantity)}</td><td>${e.unitPrice===""?"":fmt(e.unitPrice)}</td><td>${e.out===""?"":fmt(e.out)}</td><td><b>${e.in===""?"":fmt(e.in)}</b></td><td>${h(e.status)}</td><td>${h(e.receiptDate)}</td><td>${h(e.receiptAccount)}</td><td class="l">${h(e.note)}</td><td><button class="del" onclick="delEntry(${i})">删除</button></td></tr>`).join("");
+
+  const followups=entries.filter(e=>["未到账","部分到账"].includes(e.status)||e.followupStatus!=="待跟进"||e.followupNote).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   const ub=document.getElementById("uncollectedBody");
-  ub.innerHTML=UNCOLLECTED.map((u,i)=>{
-    const st=(ustatus[i]&&ustatus[i].status)||"待跟进";
-    const note=(ustatus[i]&&ustatus[i].note)||"";
-    return `<tr><td>${i+1}</td><td>${u[0]}</td><td class="l">${u[1]}</td><td class="l">${u[2]}</td><td><b>${fmt(u[3])}</b></td><td>${u[4]}</td><td>${u[5]}</td>
-      <td style="background:var(--input)"><select onchange="setU(${i},this.value)">${STATUSES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join("")}</select></td>
-      <td style="background:var(--input)"><input style="border:none;background:transparent;width:100%;font-family:inherit;font-size:12.5px" value="${h(note)}" onchange="setUNote(${i},this.value)" placeholder="跟进记录"></td></tr>`;
-  }).join("")+`<tr class="total"><td colspan="2">合计</td><td class="l" colspan="2">26笔（10月20.34万+往期2.79万）</td><td>${fmt(UNCOLLECTED.reduce((a,u)=>a+u[3],0))}</td><td colspan="4"></td></tr>`;
+  if(!followups.length) ub.innerHTML='<tr><td colspan="9" style="color:#999">暂无未收款记录</td></tr>';
+  else ub.innerHTML=followups.map((e,i)=>{const st=e.followupStatus||"待跟进",note=e.followupNote||"",product=[e.productName,e.content].filter(Boolean).join(" · ");return `<tr><td>${i+1}</td><td>${h(displayPerson(e))}</td><td class="l">${h(e.cust)}</td><td class="l">${h(product)}</td><td><b>${fmt(outstanding(e))}</b></td><td>${h(e.date)}</td><td>${String(e.sourceKey||"").startsWith("history-")?"历史汇总":"新增业绩"}</td><td style="background:var(--input)"><select aria-label="${h(displayPerson(e))} ${h(e.cust)} 跟进状态" onchange="setEntryFollowup('${h(e.id)}',this.value,'status')">${STATUSES.map(s=>`<option ${s===st?'selected':''}>${s}</option>`).join("")}</select></td><td style="background:var(--input)"><input aria-label="跟进记录" style="border:none;background:transparent;width:100%;font-family:inherit;font-size:12.5px" value="${h(note)}" onchange="setEntryFollowup('${h(e.id)}',this.value,'note')" placeholder="跟进记录"></td></tr>`}).join("")+`<tr class="total"><td colspan="2">合计</td><td class="l" colspan="2">${followups.filter(e=>outstanding(e)>0).length}笔待收</td><td>${fmt(followups.reduce((a,e)=>a+outstanding(e),0))}</td><td colspan="4"></td></tr>`;
 }
 
+function toggleOtherPerson(){const other=document.getElementById("fPerson").value==="其他成员";document.getElementById("otherPersonField").hidden=!other;document.getElementById("fOtherPerson").required=other;}
+function calculateOutAmount(){const q=document.getElementById("fQuantity").value,p=document.getElementById("fUnitPrice").value;document.getElementById("fOut").value=q===""||p===""?"":(Math.round((Number(q)*Number(p)+Number.EPSILON)*100)/100).toFixed(2);}
 async function addEntry(){
-  const e={date:document.getElementById("fDate").value||new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10),
-    person:document.getElementById("fPerson").value,
-    cust:document.getElementById("fCust").value,
-    content:document.getElementById("fContent").value,
-    out:document.getElementById("fOut").value||"",
-    in:document.getElementById("fIn").value||"",
-    status:document.getElementById("fStatus").value,
-    note:document.getElementById("fNote").value};
-  if(!e.cust&&!e.content&&!e.in){alert("请至少填写客户、内容或到账金额");return;}
-  if(!window.xfSync){alert("团队数据库尚未连接，请稍后重试");return;}
+  const selected=document.getElementById("fPerson").value;
+  const e={date:document.getElementById("fDate").value||today(),person:selected,salespersonName:selected==="其他成员"?document.getElementById("fOtherPerson").value.trim():selected,cust:document.getElementById("fCust").value.trim(),content:document.getElementById("fContent").value.trim(),category:document.getElementById("fCategory").value.trim(),code:document.getElementById("fCode").value.trim(),productName:document.getElementById("fProduct").value.trim(),outQuantity:document.getElementById("fQuantity").value,unitPrice:document.getElementById("fUnitPrice").value,out:document.getElementById("fOut").value,in:document.getElementById("fIn").value,status:document.getElementById("fStatus").value,receiptDate:document.getElementById("fReceiptDate").value,receiptAccount:document.getElementById("fReceiptAccount").value,note:document.getElementById("fNote").value.trim(),followupStatus:"待跟进",followupNote:""};
+  const required=[["客户名称",e.cust],["订单/回款内容",e.content],["产品类别",e.category],["产品编号",e.code],["产品名称",e.productName],["出库产品数量",e.outQuantity],["出库单价",e.unitPrice],["出库金额",e.out],["本期到账金额",e.in]];
+  if(selected==="其他成员"&&!e.salespersonName)return alert("请填写其他成员姓名");
+  const missing=required.find(([,value])=>String(value).trim()==="");if(missing)return alert(`请填写${missing[0]}`);
+  if(Number(e.outQuantity)<0||Number(e.unitPrice)<0||Number(e.out)<0)return alert("出库数量、单价和金额不能为负数");
+  if(e.status==="未到账")e.in=0;
+  if(e.status==="部分到账"&&(Number(e.in)<=0||Number(e.in)>=Number(e.out)))return alert("部分到账时，本期到账金额必须大于 0 且小于出库金额");
+  if(Number(e.in)!==0&&(!e.receiptDate||!e.receiptAccount))return alert("有到账金额时，请填写到账日期并选择回款账户");
+  if(!window.xfSync)return alert("团队数据库尚未连接，请稍后重试");
   const saved=await window.xfSync.addEntry(e);
-  if(saved) ["fCust","fContent","fOut","fIn","fNote"].forEach(id=>document.getElementById(id).value="");
+  if(saved){["fCust","fContent","fCategory","fCode","fProduct","fQuantity","fUnitPrice","fOut","fReceiptDate","fNote","fOtherPerson"].forEach(id=>document.getElementById(id).value="");document.getElementById("fIn").value=0;document.getElementById("fReceiptAccount").value="";}
 }
-async function delEntry(i){if(confirm("删除这条登记？删除后所有设备都会同步移除。")) await window.xfSync?.deleteEntry(i);}
-async function setU(i,v,note){await window.xfSync?.setFollowup(i,v,"status");}
-async function setUNote(i,v){await window.xfSync?.setFollowup(i,v,"note");}
+async function delEntry(i){if(confirm("删除这条登记？对应未收款跟进也会同步移除。"))await window.xfSync?.deleteEntry(i);}
+async function setEntryFollowup(id,value,field){await window.xfSync?.setEntryFollowup(id,value,field);}
 
-function csv(rows){return "\uFEFF"+rows.map(r=>r.map(c=>`"${String(c??"").replace(/"/g,'""')}"`).join(",")).join("\n");}
-function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));a.download=name;a.click();}
-function exportEntries(){
-  const rows=[["登记日期","销售人员","客户","内容","出库金额","到账金额","状态","备注"],
-    ...entries.map(e=>[e.date,e.person,e.cust,e.content,e.out,e.in,e.status,e.note])];
-  download("湘风业绩登记.csv",csv(rows));
+const CSV_FIELDS=["记录类型","记录ID","来源键","登记日期","销售人员","客户名称","订单/回款内容","产品类别","产品编号","产品名称","出库产品数量","出库单价（元）","出库金额（元）","本期到账金额","收款状态","到账日期","回款账户","备注","跟进状态","跟进记录","目标基线","基础目标","冲刺目标"];
+function entryToCsv(e){return {"记录类型":"业绩登记","记录ID":e.id||"","来源键":e.sourceKey||"","登记日期":e.date,"销售人员":displayPerson(e),"客户名称":e.cust,"订单/回款内容":e.content,"产品类别":e.category,"产品编号":e.code,"产品名称":e.productName,"出库产品数量":e.outQuantity,"出库单价（元）":e.unitPrice,"出库金额（元）":e.out,"本期到账金额":e.in,"收款状态":e.status,"到账日期":e.receiptDate,"回款账户":e.receiptAccount,"备注":e.note,"跟进状态":e.followupStatus,"跟进记录":e.followupNote,"目标基线":"","基础目标":"","冲刺目标":""}}
+function download(name,rows){const text="\uFEFF"+Papa.unparse({fields:CSV_FIELDS,data:rows});const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function exportEntries(){download("湘风业绩登记.csv",entries.map(entryToCsv));}
+function exportAll(){const baseRows=BASE.map(p=>({...Object.fromEntries(CSV_FIELDS.map(k=>[k,""])),"记录类型":"目标追踪","销售人员":p.name,"目标基线":p.baseline,"基础目标":p.base,"冲刺目标":p.rush,"备注":`来源：${window.XF_REPORT.source}`}));download("湘风业绩任务跟进表.csv",[...baseRows,...entries.map(entryToCsv)]);}
+function numberValue(value){const text=String(value??"").trim().replace(/[,，¥￥\s]/g,"");if(!text)return "";const n=Number(text);if(!Number.isFinite(n))throw new Error(`金额或数量格式不正确：${value}`);return n;}
+function dateValue(value){const text=String(value??"").trim();if(!text)return "";if(/^\d+(\.\d+)?$/.test(text)){const n=Number(text);if(n>20000&&n<60000)return new Date(Date.UTC(1899,11,30)+n*86400000).toISOString().slice(0,10);}const m=text.match(/^(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})日?$/);if(!m)throw new Error(`日期格式不正确：${value}`);return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;}
+function parseAllCsv(text){
+  const parsed=Papa.parse(text,{header:true,skipEmptyLines:"greedy",transformHeader:value=>String(value).replace(/^\uFEFF/,"").trim()});
+  const records=[],errors=[];
+  parsed.data.forEach((row,index)=>{
+    try{
+      if(row["记录类型"]&&row["记录类型"]!=="业绩登记")return;
+      let raw;
+      if(row["类别"]!==undefined){if(row["类别"]!=="业绩登记")return;const parts=String(row["项目"]||"").split("·");raw={date:parts[0],sales:parts[1],cust:parts.slice(2).join("·"),in:row["数值"],content:row["备注"],status:"已到账"};}
+      else raw={id:row["记录ID"],sourceKey:row["来源键"],date:row["登记日期"]||row["日期"],sales:row["销售人员"]||row["人员"],cust:row["客户名称"]||row["客户"],content:row["订单/回款内容"]||row["内容"],category:row["产品类别"],code:row["产品编号"],productName:row["产品名称"],outQuantity:row["出库产品数量"]??row["出货产品数量"],unitPrice:row["出库单价（元）"]??row["出库单价"]??row["出货单价（元）"],out:row["出库金额（元）"]??row["出库金额"],in:row["本期到账金额"]??row["本期到账金额（元）"]??row["到账金额"],status:row["收款状态"]||row["状态"],receiptDate:row["到账日期"],receiptAccount:row["回款账户"],note:row["备注"],followupStatus:row["跟进状态"],followupNote:row["跟进记录"]};
+      if(!Object.values(raw).some(value=>String(value??"").trim()))return;
+      const sales=String(raw.sales||"").trim(),date=dateValue(raw.date);if(!date||!sales)throw new Error("登记日期和销售人员不能为空");
+      const statusMap={"未收款":"未到账","部分收款":"部分到账","已收款":"已到账","已回款":"已到账"};const out=numberValue(raw.out),received=numberValue(raw.in);let status=statusMap[raw.status]||raw.status;if(!status)status=Number(out)>0&&Number(received)>=Number(out)?"已到账":Number(received)>0?"部分到账":"未到账";
+      if(!["已到账","部分到账","未到账","退款"].includes(status))throw new Error(`不支持的收款状态：${status}`);
+      records.push({id:String(raw.id||"").trim(),sourceKey:String(raw.sourceKey||"").trim(),date,person:KNOWN_PEOPLE.includes(sales)?sales:"其他成员",salespersonName:sales,cust:String(raw.cust||"").trim(),content:String(raw.content||"").trim(),category:String(raw.category||"").trim(),code:String(raw.code||"").trim(),productName:String(raw.productName||"").trim(),outQuantity:numberValue(raw.outQuantity),unitPrice:numberValue(raw.unitPrice),out,in:received,status,receiptDate:dateValue(raw.receiptDate),receiptAccount:String(raw.receiptAccount||"").trim(),note:String(raw.note||"").trim(),followupStatus:String(raw.followupStatus||"待跟进").trim(),followupNote:String(raw.followupNote||"").trim()});
+    }catch(error){errors.push(`第${index+2}行：${error.message}`);}
+  });
+  return {records,errors:[...parsed.errors.map(e=>`第${(e.row??0)+2}行：${e.message}`),...errors]};
 }
-function exportAll(){
-  const rows=[["类别","项目","数值","备注"]];
-  BASE.forEach(p=>{const added=newAmount(p.name),cum=p.baseline+added;
-    rows.push(["目标追踪",p.name+"·累计到账",cum.toFixed(2),`基线${p.baseline.toFixed(2)}+新增${added.toFixed(2)}`]);});
-  let total=BASE.reduce((a,p)=>a+p.baseline,0)+entries.reduce((a,e)=>a+(+e.in||0),0);
-  rows.push(["目标追踪","团队累计到账",total.toFixed(2),"基础完成率"+(total/TEAM_BASE*100).toFixed(1)+"%"]);
-  UNCOLLECTED.forEach((u,i)=>rows.push(["未收款跟进",`${u[0]}·${u[1]}`,u[3],(ustatus[i]&&ustatus[i].status)||"待跟进"]));
-  entries.forEach(e=>rows.push(["业绩登记",`${e.date}·${e.person}·${e.cust}`,e.in,e.content]));
-  download("湘风业绩任务跟进表.csv",csv(rows));
+async function handleAllCsv(input){
+  const file=input.files?.[0];if(!file)return;
+  try{const {records,errors}=parseAllCsv(await file.text());if(errors.length)throw new Error(errors.slice(0,8).join("\n"));if(!records.length)throw new Error("未识别到业绩登记记录");
+    if(!confirm(`识别到 ${records.length} 条业绩记录。系统将按记录ID、来源键和业务字段自动匹配更新，是否继续？`))return;
+    document.getElementById("importFeedback").textContent="正在导入并匹配云端数据…";
+    const result=await window.xfSync.importEntries(records);document.getElementById("importFeedback").textContent=`导入完成：新增 ${result.inserted} 条，更新 ${result.updated} 条，失败 ${result.errors.length} 条。`;
+    alert(result.errors.length?`新增 ${result.inserted} 条，更新 ${result.updated} 条。\n${result.errors.slice(0,8).join("\n")}`:`导入完成：新增 ${result.inserted} 条，更新 ${result.updated} 条。`);
+  }catch(error){document.getElementById("importFeedback").textContent="导入失败，请检查文件";alert(`导入失败：${error.message}`);}finally{input.value="";}
 }
 
-document.querySelectorAll("table").forEach(table=>{
-  const wrapper=document.createElement("div");
-  wrapper.className="table-scroll";
-  table.before(wrapper);
-  wrapper.appendChild(table);
-});
+document.querySelectorAll("table").forEach(table=>{const wrapper=document.createElement("div");wrapper.className="table-scroll";table.before(wrapper);wrapper.appendChild(table);});
 window.xfGetEntries=()=>entries;
-window.xfGetUstatus=()=>ustatus;
-window.xfSetEntries=value=>{entries=value;render();};
-window.xfSetUstatus=value=>{ustatus=value;render();};
-document.getElementById("fDate").value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+window.xfSetEntries=value=>{entries=sortEntries(value);render();};
+window.xfParseAllCsv=parseAllCsv;
+window.xfOutstanding=outstanding;
+document.getElementById("fDate").value=today();
 render();
 </script>
 <script src="./src/vendor/supabase.js"></script>
