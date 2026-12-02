@@ -30,7 +30,13 @@ async function initialize(session) {
   document.querySelector("#userName").textContent = account.name;
   document.querySelector("#userRole").textContent = account.role;
   document.querySelector("#userAvatar").textContent = account.role;
-  document.querySelector("#importAllButton").hidden = account.role === "销售";
+  const isSales = account.role === "销售";
+  document.querySelector("#importAllButton").hidden = isSales;
+  const followupTable = document.querySelector("#followupTable");
+  const followupHint = document.querySelector("#followupHint") || followupTable.parentElement.previousElementSibling;
+  const followupTitle = document.querySelector("#followupTitle") || followupHint.previousElementSibling;
+  [document.querySelector("#entryTable"), followupTitle, followupHint, followupTable]
+    .forEach(element => { if (element) element.hidden = isSales; });
   window.xfAuth = { signOut: () => supabase.auth.signOut() };
   document.documentElement.classList.add("authenticated");
   status("正在同步团队数据…");
