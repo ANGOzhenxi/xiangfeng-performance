@@ -196,8 +196,10 @@ function render(){
   document.getElementById("teamBarText").textContent=`团队基础目标进度 ${fmtw(total)} / 300万（${(total/TEAM_BASE*100).toFixed(1)}%）· 剩余${DAYS_LEFT}天需日均到账 ${fmt(Math.max(0,TEAM_BASE-total)/Math.max(1,DAYS_LEFT))} 元`;
 
   const eb=document.getElementById("entryBody");
-  if(!entries.length){eb.innerHTML='<tr><td colspan="16" style="color:#999">暂无登记记录，填写上方表单并点击「＋ 登记一笔」</td></tr>';}
-  else eb.innerHTML=entries.map((e,i)=>`<tr><td>${h(e.date)}</td><td>${h(displayPerson(e))}</td><td class="l">${h(e.cust)}</td><td class="l">${h(e.content)}</td><td>${h(e.category)}</td><td>${h(e.code)}</td><td class="l">${h(e.productName)}</td><td>${e.outQuantity===""?"":h(e.outQuantity)}</td><td>${e.unitPrice===""?"":fmt(e.unitPrice)}</td><td>${e.out===""?"":fmt(e.out)}</td><td><b>${e.in===""?"":fmt(e.in)}</b></td><td>${h(e.status)}</td><td>${h(e.receiptDate)}</td><td>${h(e.receiptAccount)}</td><td class="l">${h(e.note)}</td><td><button class="del" onclick="delEntry(${i})">删除</button></td></tr>`).join("");
+  const viewer=window.xfViewer||{};
+  const visibleEntries=viewer.role==="销售"?entries.filter(e=>e.createdBy===viewer.userId):entries;
+  if(!visibleEntries.length){eb.innerHTML=`<tr><td colspan="16" style="color:#999">${viewer.role==="销售"?"暂无本人登记记录":"暂无登记记录"}，填写上方表单并点击「＋ 登记一笔」</td></tr>`;}
+  else eb.innerHTML=visibleEntries.map(e=>`<tr><td>${h(e.date)}</td><td>${h(displayPerson(e))}</td><td class="l">${h(e.cust)}</td><td class="l">${h(e.content)}</td><td>${h(e.category)}</td><td>${h(e.code)}</td><td class="l">${h(e.productName)}</td><td>${e.outQuantity===""?"":h(e.outQuantity)}</td><td>${e.unitPrice===""?"":fmt(e.unitPrice)}</td><td>${e.out===""?"":fmt(e.out)}</td><td><b>${e.in===""?"":fmt(e.in)}</b></td><td>${h(e.status)}</td><td>${h(e.receiptDate)}</td><td>${h(e.receiptAccount)}</td><td class="l">${h(e.note)}</td><td><button class="del" onclick="delEntry('${h(e.id)}')">删除</button></td></tr>`).join("");
 
   const followups=entries.filter(e=>["未到账","部分到账"].includes(e.status)||e.followupStatus!=="待跟进"||e.followupNote).sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||String(b.createdAt||"").localeCompare(String(a.createdAt||"")));
   const ub=document.getElementById("uncollectedBody");
@@ -221,18 +223,18 @@ async function addEntry(){
   const saved=await window.xfSync.addEntry(e);
   if(saved){["fCust","fContent","fCategory","fCode","fProduct","fQuantity","fUnitPrice","fOut","fReceiptDate","fNote","fOtherPerson"].forEach(id=>document.getElementById(id).value="");document.getElementById("fIn").value=0;document.getElementById("fReceiptAccount").value="";}
 }
-async function delEntry(i){if(confirm("删除这条登记？对应未收款跟进也会同步移除。"))await window.xfSync?.deleteEntry(i);}
+async function delEntry(id){if(confirm("删除这条登记？对应未收款跟进也会同步移除。"))await window.xfSync?.deleteEntry(id);}
 async function setEntryFollowup(id,value,field){await window.xfSync?.setEntryFollowup(id,value,field);}
 
 const CSV_FIELDS=["记录类型","记录ID","来源键","登记日期","销售人员","客户名称","订单/回款内容","产品类别","产品编号","产品名称","出库产品数量","出库单价（元）","出库金额（元）","本期到账金额","收款状态","到账日期","回款账户","备注","跟进状态","跟进记录","目标基线","基础目标","冲刺目标"];
 function entryToCsv(e){return {"记录类型":"业绩登记","记录ID":e.id||"","来源键":e.sourceKey||"","登记日期":e.date,"销售人员":displayPerson(e),"客户名称":e.cust,"订单/回款内容":e.content,"产品类别":e.category,"产品编号":e.code,"产品名称":e.productName,"出库产品数量":e.outQuantity,"出库单价（元）":e.unitPrice,"出库金额（元）":e.out,"本期到账金额":e.in,"收款状态":e.status,"到账日期":e.receiptDate,"回款账户":e.receiptAccount,"备注":e.note,"跟进状态":e.followupStatus,"跟进记录":e.followupNote,"目标基线":"","基础目标":"","冲刺目标":""}}
-function download(name,rows){const text="\uFEFF"+Papa.unparse({fields:CSV_FIELDS,data:rows});const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function download(name,rows){const text="﻿"+Papa.unparse({fields:CSV_FIELDS,data:rows});const url=URL.createObjectURL(new Blob([text],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 function exportEntries(){download("湘风业绩登记.csv",entries.map(entryToCsv));}
 function exportAll(){const baseRows=BASE.map(p=>({...Object.fromEntries(CSV_FIELDS.map(k=>[k,""])),"记录类型":"目标追踪","销售人员":p.name,"目标基线":p.baseline,"基础目标":p.base,"冲刺目标":p.rush,"备注":`来源：${window.XF_REPORT.source}`}));download("湘风业绩任务跟进表.csv",[...baseRows,...entries.map(entryToCsv)]);}
 function numberValue(value){const text=String(value??"").trim().replace(/[,，¥￥\s]/g,"");if(!text)return "";const n=Number(text);if(!Number.isFinite(n))throw new Error(`金额或数量格式不正确：${value}`);return n;}
 function dateValue(value){const text=String(value??"").trim();if(!text)return "";if(/^\d+(\.\d+)?$/.test(text)){const n=Number(text);if(n>20000&&n<60000)return new Date(Date.UTC(1899,11,30)+n*86400000).toISOString().slice(0,10);}const m=text.match(/^(\d{4})[-/年.](\d{1,2})[-/月.](\d{1,2})日?$/);if(!m)throw new Error(`日期格式不正确：${value}`);return `${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;}
 function parseAllCsv(text){
-  const parsed=Papa.parse(text,{header:true,skipEmptyLines:"greedy",transformHeader:value=>String(value).replace(/^\uFEFF/,"").trim()});
+  const parsed=Papa.parse(text,{header:true,skipEmptyLines:"greedy",transformHeader:value=>String(value).replace(/^﻿/,"").trim()});
   const records=[],errors=[];
   parsed.data.forEach((row,index)=>{
     try{

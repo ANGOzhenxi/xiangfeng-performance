@@ -27,6 +27,7 @@ async function initialize(session) {
     return;
   }
   sessionStorage.setItem("xf_username", username);
+  window.xfViewer = { username, role: account.role, userId: session.user.id };
   document.querySelector("#userName").textContent = account.name;
   document.querySelector("#userRole").textContent = account.role;
   document.querySelector("#userAvatar").textContent = account.role;
@@ -35,7 +36,7 @@ async function initialize(session) {
   const followupTable = document.querySelector("#followupTable");
   const followupHint = document.querySelector("#followupHint") || followupTable.parentElement.previousElementSibling;
   const followupTitle = document.querySelector("#followupTitle") || followupHint.previousElementSibling;
-  [document.querySelector("#entryTable"), followupTitle, followupHint, followupTable]
+  [followupTitle, followupHint, followupTable]
     .forEach(element => { if (element) element.hidden = isSales; });
   window.xfAuth = { signOut: () => supabase.auth.signOut() };
   document.documentElement.classList.add("authenticated");
@@ -53,7 +54,7 @@ async function initialize(session) {
 
   window.xfSync = {
     addEntry: entry => addEntry(entry, session.user.id),
-    deleteEntry: index => deleteEntry(index),
+    deleteEntry: id => deleteEntry(id),
     setEntryFollowup: (id, value, field) => setEntryFollowup(id, value, field, session.user.id),
     importEntries: records => importEntries(records, session.user.id, account.role)
   };
@@ -81,6 +82,7 @@ function fromRow(row) {
     followupStatus: row.followup_status || "待跟进",
     followupNote: row.followup_note || "",
     sourceKey: row.source_key || "",
+    createdBy: row.created_by || "",
     createdAt: row.created_at || ""
   };
 }
@@ -175,8 +177,8 @@ async function addEntry(entry, userId) {
   return true;
 }
 
-async function deleteEntry(index) {
-  const entry = window.xfGetEntries()[index];
+async function deleteEntry(id) {
+  const entry = window.xfGetEntries().find(item => item.id === id);
   if (!entry?.id) return;
   const { error } = await supabase.from("performance_entries").delete().eq("id", entry.id);
   if (error) {
