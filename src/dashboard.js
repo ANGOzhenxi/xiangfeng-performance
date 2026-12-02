@@ -1,6 +1,10 @@
 import { ACCOUNTS, configured, supabase, validSession } from "./auth.js";
 
 const syncStatus = document.querySelector("#syncStatus");
+const today = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
 function status(text, error = false) {
   syncStatus.textContent = text;
   syncStatus.classList.toggle("error", error);
@@ -10,11 +14,8 @@ if (!configured) {
   location.replace("./index.html");
 } else {
   const session = await validSession();
-  if (!session) {
-    location.replace("./index.html");
-  } else {
-    await initialize(session);
-  }
+  if (!session) location.replace("./index.html");
+  else await initialize(session);
 }
 
 async function initialize(session) {
@@ -29,6 +30,7 @@ async function initialize(session) {
   document.querySelector("#userName").textContent = account.name;
   document.querySelector("#userRole").textContent = account.role;
   document.querySelector("#userAvatar").textContent = account.role;
+  document.querySelector("#importAllButton").hidden = account.role === "销售";
   window.xfAuth = { signOut: () => supabase.auth.signOut() };
   document.documentElement.classList.add("authenticated");
   status("正在同步团队数据…");
@@ -36,7 +38,7 @@ async function initialize(session) {
   try {
     await migrateLocalData(session.user.id);
     await loadData();
-    subscribe(session.user.id);
+    subscribe();
     status("团队数据已同步");
   } catch (error) {
     console.error(error);
@@ -46,7 +48,8 @@ async function initialize(session) {
   window.xfSync = {
     addEntry: entry => addEntry(entry, session.user.id),
     deleteEntry: index => deleteEntry(index),
-    setFollowup: (index, value, field) => setFollowup(index, value, field, session.user.id)
+    setEntryFollowup: (id, value, field) => setEntryFollowup(id, value, field, session.user.id),
+    importEntries: records => importEntries(records, session.user.id, account.role)
   };
 }
 
@@ -55,43 +58,69 @@ function fromRow(row) {
     id: row.id,
     date: row.entry_date,
     person: row.person,
+    salespersonName: row.salesperson_name || row.person,
     cust: row.customer || "",
     content: row.content || "",
+    category: row.product_category || "",
+    code: row.product_code || "",
+    productName: row.product_name || "",
+    outQuantity: row.out_quantity ?? "",
+    unitPrice: row.unit_price ?? "",
     out: row.out_amount ?? "",
     in: row.in_amount ?? "",
     status: row.status,
-    note: row.note || ""
+    receiptDate: row.receipt_date || "",
+    receiptAccount: row.receipt_account || "",
+    note: row.note || "",
+    followupStatus: row.followup_status || "待跟进",
+    followupNote: row.followup_note || "",
+    sourceKey: row.source_key || "",
+    createdAt: row.created_at || ""
   };
 }
 
-function toRow(entry, userId) {
-  return {
+function nullableNumber(value) {
+  return value === "" || value === null || value === undefined ? null : Number(value);
+}
+
+function toRow(entry, userId, updating = false) {
+  const row = {
     entry_date: entry.date,
     person: entry.person,
+    salesperson_name: entry.salespersonName || entry.person,
     customer: entry.cust || null,
     content: entry.content || null,
-    out_amount: entry.out === "" ? null : Number(entry.out),
-    in_amount: entry.in === "" ? null : Number(entry.in),
+    product_category: entry.category || null,
+    product_code: entry.code || null,
+    product_name: entry.productName || null,
+    out_quantity: nullableNumber(entry.outQuantity),
+    unit_price: nullableNumber(entry.unitPrice),
+    out_amount: nullableNumber(entry.out),
+    in_amount: nullableNumber(entry.in),
     status: entry.status,
+    receipt_date: entry.receiptDate || null,
+    receipt_account: entry.receiptAccount || null,
     note: entry.note || null,
-    created_by: userId
+    followup_status: entry.followupStatus || "待跟进",
+    followup_note: entry.followupNote || null,
+    source_key: entry.sourceKey || null,
+    updated_at: new Date().toISOString()
   };
+  if (!updating) row.created_by = userId;
+  return row;
 }
 
 async function loadData() {
-  const [entryResult, followupResult] = await Promise.all([
-    supabase.from("performance_entries").select("*").order("created_at", { ascending: false }),
-    supabase.from("uncollected_followups").select("*")
-  ]);
-  if (entryResult.error) throw entryResult.error;
-  if (followupResult.error) throw followupResult.error;
-  window.xfSetEntries(entryResult.data.map(fromRow));
-  const followups = {};
-  followupResult.data.forEach(row => { followups[row.item_index] = { status: row.status, note: row.note || "" }; });
-  window.xfSetUstatus(followups);
+  const { data, error } = await supabase
+    .from("performance_entries")
+    .select("*")
+    .order("entry_date", { ascending: false })
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  window.xfSetEntries(data.map(fromRow));
 }
 
-function subscribe(userId) {
+function subscribe() {
   supabase.channel("xiangfeng-team-sync")
     .on("postgres_changes", { event: "*", schema: "public", table: "performance_entries" }, payload => {
       const current = window.xfGetEntries();
@@ -102,12 +131,6 @@ function subscribe(userId) {
       } else {
         window.xfSetEntries(current.map(item => item.id === payload.new.id ? fromRow(payload.new) : item));
       }
-    })
-    .on("postgres_changes", { event: "*", schema: "public", table: "uncollected_followups" }, payload => {
-      if (!payload.new) return;
-      const current = window.xfGetUstatus();
-      current[payload.new.item_index] = { status: payload.new.status, note: payload.new.note || "" };
-      window.xfSetUstatus(current);
     })
     .subscribe(state => {
       if (state === "SUBSCRIBED") status("团队数据已同步 · 实时连接");
@@ -123,17 +146,8 @@ function readLocalJSON(key, fallback) {
 async function migrateLocalData(userId) {
   if (localStorage.getItem("xf_cloud_migrated") === "1") return;
   const localEntries = readLocalJSON("xf_entries", []);
-  const localFollowups = readLocalJSON("xf_ustatus", {});
   if (localEntries.length) {
     const { error } = await supabase.from("performance_entries").insert(localEntries.map(entry => toRow(entry, userId)));
-    if (error) throw error;
-  }
-  const followupRows = Object.entries(localFollowups).map(([index, value]) => ({
-    item_index: Number(index), status: value.status || "待跟进", note: value.note || null,
-    updated_by: userId, updated_at: new Date().toISOString()
-  }));
-  if (followupRows.length) {
-    const { error } = await supabase.from("uncollected_followups").upsert(followupRows);
     if (error) throw error;
   }
   localStorage.setItem("xf_cloud_migrated", "1");
@@ -167,20 +181,62 @@ async function deleteEntry(index) {
   status("记录已删除并同步");
 }
 
-async function setFollowup(index, value, field, userId) {
-  const current = window.xfGetUstatus()[index] || { status: "待跟进", note: "" };
-  const next = { ...current, [field]: value };
-  const { error } = await supabase.from("uncollected_followups").upsert({
-    item_index: index, status: next.status, note: next.note || null,
-    updated_by: userId, updated_at: new Date().toISOString()
-  });
+async function setEntryFollowup(id, value, field, userId) {
+  const entry = window.xfGetEntries().find(item => item.id === id);
+  if (!entry || !["status", "note"].includes(field)) return;
+  const next = { ...entry, [field === "status" ? "followupStatus" : "followupNote"]: value };
+  if (field === "status" && value === "已收款") {
+    next.status = "已到账";
+    next.in = Number(next.out || 0);
+    if (!next.receiptDate) next.receiptDate = today();
+  }
+  status("正在保存跟进状态…");
+  const { data, error } = await supabase.from("performance_entries").update(toRow(next, userId, true)).eq("id", id).select().single();
   if (error) {
     status("跟进状态保存失败", true);
     alert(`保存失败：${error.message}`);
-    return;
+    return false;
   }
-  const all = window.xfGetUstatus();
-  all[index] = next;
-  window.xfSetUstatus(all);
-  status("跟进状态已同步");
+  window.xfSetEntries(window.xfGetEntries().map(item => item.id === id ? fromRow(data) : item));
+  status(value === "已收款" ? "已收款，业绩金额与状态已同步" : "跟进状态已同步");
+  return true;
+}
+
+function businessKey(entry) {
+  return [entry.date, entry.person, entry.cust, entry.content, entry.code].map(value => String(value || "").trim()).join("|");
+}
+
+async function importEntries(records, userId, role) {
+  if (!["财务", "管理"].includes(role)) throw new Error("仅财务和管理账号可以导入全表 CSV");
+  const result = { inserted: 0, updated: 0, errors: [] };
+  for (let index = 0; index < records.length; index++) {
+    const record = records[index];
+    const current = window.xfGetEntries();
+    const key = businessKey(record);
+    const existing = current.find(item => record.id && item.id === record.id)
+      || current.find(item => record.sourceKey && item.sourceKey === record.sourceKey)
+      || current.find(item => businessKey(item) === key);
+    const merged = { ...(existing || {}), ...record };
+    delete merged.id;
+    if (existing && existing.status !== merged.status && merged.status === "已到账" && !record.followupStatus) merged.followupStatus = "已收款";
+    try {
+      if (existing) {
+        const { data, error } = await supabase.from("performance_entries").update(toRow(merged, userId, true)).eq("id", existing.id).select().single();
+        if (error) throw error;
+        window.xfSetEntries(window.xfGetEntries().map(item => item.id === existing.id ? fromRow(data) : item));
+        result.updated++;
+      } else {
+        const { data, error } = await supabase.from("performance_entries").insert(toRow(merged, userId)).select().single();
+        if (error) throw error;
+        window.xfSetEntries([fromRow(data), ...window.xfGetEntries()]);
+        result.inserted++;
+      }
+      if ((index + 1) % 5 === 0) status(`正在导入 ${index + 1}/${records.length}…`);
+    } catch (error) {
+      result.errors.push(`第 ${index + 1} 条：${error.message}`);
+    }
+  }
+  await loadData();
+  status(`导入完成：新增 ${result.inserted}，更新 ${result.updated}，失败 ${result.errors.length}`, result.errors.length > 0);
+  return result;
 }
